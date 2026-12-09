@@ -1,0 +1,3098 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="neon-cat">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IQOS USB Control v2.5 · WebHID 全功能與隱藏工程控制台</title>
+  <style>
+    /* =====================================================================
+       5 Built-in Themes (Appearance Studio)
+    ===================================================================== */
+    :root, [data-theme="neon-cat"] {
+      --bg: #0a0d14;
+      --surface: #121724;
+      --surface-2: #192033;
+      --surface-3: #232d45;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.30);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #06b6d4;
+      --accent-2: #8b5cf6;
+      --accent-glow: rgba(6, 182, 212, 0.24);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+      --log-bg: #06090f;
+      --log-fg: #cbd5e1;
+    }
+
+    [data-theme="aurora-mint"] {
+      --bg: #071318;
+      --surface: #0e1f26;
+      --surface-2: #142b34;
+      --surface-3: #1d3c48;
+      --border: rgba(94, 234, 212, 0.16);
+      --border-strong: rgba(94, 234, 212, 0.32);
+      --text: #ecfeff;
+      --text-muted: #8ab4be;
+      --text-dim: #5d8590;
+      --accent: #2dd4bf;
+      --accent-2: #38bdf8;
+      --accent-glow: rgba(45, 212, 191, 0.24);
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #fb7185;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+      --log-bg: #040c10;
+      --log-fg: #cffafe;
+    }
+
+    [data-theme="molten-amber"] {
+      --bg: #130e0b;
+      --surface: #1d1511;
+      --surface-2: #281d17;
+      --surface-3: #382820;
+      --border: rgba(251, 191, 36, 0.16);
+      --border-strong: rgba(251, 191, 36, 0.32);
+      --text: #fef3c7;
+      --text-muted: #c2a58c;
+      --text-dim: #8c705a;
+      --accent: #f59e0b;
+      --accent-2: #ef4444;
+      --accent-glow: rgba(245, 158, 11, 0.25);
+      --success: #22c55e;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --log-bg: #0b0806;
+      --log-fg: #fde68a;
+    }
+
+    [data-theme="nebula-magenta"] {
+      --bg: #110a17;
+      --surface: #1b1124;
+      --surface-2: #261833;
+      --surface-3: #362247;
+      --border: rgba(232, 121, 249, 0.18);
+      --border-strong: rgba(232, 121, 249, 0.34);
+      --text: #fae8ff;
+      --text-muted: #b89cc4;
+      --text-dim: #846a91;
+      --accent: #ec4899;
+      --accent-2: #22d3ee;
+      --accent-glow: rgba(236, 72, 153, 0.25);
+      --success: #2dd4bf;
+      --warning: #fbbf24;
+      --danger: #fb7185;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --log-bg: #09050d;
+      --log-fg: #f5d0fe;
+    }
+
+    [data-theme="minimal-white"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #0891b2;
+      --accent-2: #6366f1;
+      --accent-glow: rgba(8, 145, 178, 0.16);
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --log-bg: #0f172a;
+      --log-fg: #e2e8f0;
+    }
+
+    :root {
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app { max-width: 1080px; margin: 0 auto; padding: 18px 16px 56px; }
+
+    /* Topbar */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 18px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; color: #fff;
+      font-weight: 800; font-size: 14px; flex-shrink: 0;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+    .brand-title {
+      font-size: 17px; font-weight: 700; letter-spacing: -0.2px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; padding: 2px 8px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-muted); white-space: nowrap;
+    }
+    .badge.ok { border-color: rgba(16,185,129,.35); background: rgba(16,185,129,.12); color: var(--success); }
+    .badge.warn { border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.12); color: var(--warning); }
+    .badge.accent { border-color: var(--accent); background: var(--accent-glow); color: var(--accent); }
+    .badge.danger { border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.12); color: var(--danger); }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); display: inline-block; }
+    .dot.live { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .dot.demo { background: var(--warning); box-shadow: 0 0 8px var(--warning); }
+
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+    /* Buttons & Inputs */
+    button, .btn {
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      cursor: pointer; transition: all 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+    }
+    button:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-3); }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent; color: #fff; box-shadow: 0 4px 14px var(--accent-glow);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .btn-danger { border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.12); color: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: rgba(239,68,68,.22); }
+    .btn-success { border-color: rgba(16,185,129,.35); background: rgba(16,185,129,.12); color: var(--success); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 7px; }
+
+    input[type="text"], input[type="number"], select {
+      font-family: inherit; font-size: 13px; padding: 7px 10px;
+      border-radius: 9px; border: 1px solid var(--border-strong);
+      background: var(--surface-2); color: var(--text); outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, select:focus { border-color: var(--accent); }
+
+    /* Alerts */
+    .alert {
+      padding: 11px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--surface); font-size: 13px; margin-bottom: 12px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+    .alert.warn { border-color: rgba(245,158,11,.4); background: rgba(245,158,11,.09); }
+    .alert.info { border-color: rgba(6,182,212,.35); background: var(--accent-glow); }
+    .alert strong { color: var(--warning); }
+    .alert.info strong { color: var(--accent); }
+    .alert-close { background: transparent; border: none; color: var(--text-muted); padding: 2px 6px; font-size: 16px; }
+
+    /* Hero Device + Quick Metrics */
+    .hero-grid {
+      display: grid; grid-template-columns: 220px 1fr; gap: 12px; margin-bottom: 14px;
+    }
+    .device-visual-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      position: relative; overflow: hidden;
+    }
+    .device-name-tag { font-size: 13px; font-weight: 700; text-align: center; }
+    .device-edition-tag { font-size: 11px; color: var(--text-muted); }
+
+    .metrics-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+    }
+    .metric-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+    }
+    .metric-label { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; }
+    .metric-val { font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+    .metric-sub { font-size: 11px; color: var(--text-dim); font-family: var(--font-mono); }
+
+    /* Model bar & Tabs */
+    .model-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 6px 10px; margin-bottom: 12px;
+    }
+    .model-bar-label { font-size: 12px; color: var(--text-muted); margin-right: 2px; font-weight: 600; }
+    .pill {
+      font-size: 12px; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted);
+    }
+    .pill.active { border-color: var(--accent); background: var(--accent-glow); color: var(--accent); }
+
+    .checkbox-inline {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--text-muted); margin-left: auto; cursor: pointer; user-select: none;
+    }
+    .checkbox-inline input { accent-color: var(--accent); cursor: pointer; }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .tabs {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 4px; gap: 4px; overflow-x: auto; max-width: 100%;
+    }
+    .tab {
+      background: transparent; border: none; color: var(--text-muted);
+      padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    }
+    .tab:hover { color: var(--text); background: var(--surface-2); }
+    .tab.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 2px 10px var(--accent-glow); }
+
+    /* Cards Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+      display: flex; flex-direction: column; gap: 12px; transition: border-color 0.15s ease;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card.span-2 { grid-column: 1 / -1; }
+    .card.unsupported { opacity: 0.52; }
+
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .card-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .state-tag {
+      font-size: 11.5px; font-weight: 600; font-family: var(--font-mono);
+      padding: 3px 8px; border-radius: 7px; background: var(--surface-2);
+      border: 1px solid var(--border); color: var(--text-muted); flex-shrink: 0;
+    }
+    .state-tag.on { color: var(--success); border-color: rgba(16,185,129,.35); background: rgba(16,185,129,.1); }
+    .state-tag.warn { color: var(--warning); border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.1); }
+    .state-tag.danger { color: var(--danger); border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.1); }
+
+    /* Segmented control */
+    .seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--surface-2); padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .seg button {
+      border: 1px solid transparent; background: transparent; color: var(--text-muted);
+      padding: 8px 10px; border-radius: 7px; font-size: 13px;
+    }
+    .seg button:hover:not(:disabled) { color: var(--text); background: rgba(148,163,184,.08); }
+    .seg button.active { background: var(--accent); color: #fff; box-shadow: 0 2px 8px var(--accent-glow); }
+    .seg button.active-danger { background: var(--danger); color: #fff; }
+    .seg button.active-success { background: var(--success); color: #fff; }
+
+    /* Presets bar */
+    .presets-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .preset-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 11px; font-size: 12.5px; font-weight: 600;
+    }
+    .preset-chip .del-x {
+      color: var(--text-dim); cursor: pointer; padding: 0 3px; font-size: 14px;
+    }
+    .preset-chip .del-x:hover { color: var(--danger); }
+
+    /* Cooldown timer box */
+    .cooldown-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .cooldown-timer {
+      font-family: var(--font-mono); font-size: 22px; font-weight: 800; color: var(--warning);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .progress-bar {
+      height: 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.35s ease;
+    }
+
+    /* Vibration toggle list */
+    .vib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .toggle-name { font-size: 13px; font-weight: 600; }
+    .toggle-sub { font-size: 11px; color: var(--text-muted); }
+
+    .switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: var(--surface-3);
+      border: 1px solid var(--border-strong); border-radius: 999px; transition: 0.18s;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 16px; width: 16px; left: 2px; top: 2px;
+      background: #fff; border-radius: 50%; transition: 0.18s;
+    }
+    .switch input:checked + .slider { background: var(--accent); border-color: var(--accent); }
+    .switch input:checked + .slider:before { transform: translateX(18px); }
+    .switch input:disabled + .slider { opacity: 0.45; cursor: not-allowed; }
+
+    /* 7-day Bar Chart */
+    .chart-wrap {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end;
+      height: 170px; padding: 24px 8px 6px; position: relative;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .chart-col { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .chart-val { font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); font-weight: 600; }
+    .chart-bar-bg { width: 100%; max-width: 34px; height: 100px; background: var(--surface-3); border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+    .chart-bar {
+      width: 100%; border-radius: 8px 8px 0 0;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      transition: height 0.3s ease; min-height: 2px;
+    }
+    .chart-bar.over { background: linear-gradient(180deg, var(--warning), var(--danger)); }
+    .chart-lbl { font-size: 11.5px; color: var(--text-muted); }
+    .chart-lbl.today { color: var(--accent); font-weight: 700; }
+
+    /* Battery Health Meter */
+    .health-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .health-score { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .volt-scale {
+      display: flex; flex-direction: column; gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px;
+    }
+    .volt-labels { display: flex; justify-content: space-between; font-size: 11px; font-family: var(--font-mono); color: var(--text-dim); }
+
+    /* Key-value table */
+    .kv-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 8px; }
+    .kv {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 12px; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; font-size: 13px;
+    }
+    .kv .k { color: var(--text-muted); }
+    .kv .v { font-family: var(--font-mono); font-weight: 600; word-break: break-all; text-align: right; }
+
+    /* Devices & Appearance Studio */
+    .device-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .dev-item {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .dev-item.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-glow); }
+
+    .theme-grid, .edition-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .swatch-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.15s;
+    }
+    .swatch-card:hover { border-color: var(--border-strong); }
+    .swatch-card.active { border-color: var(--accent); background: var(--accent-glow); }
+    .swatch-dot { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.22); }
+    .swatch-name { font-size: 12.5px; font-weight: 700; }
+    .swatch-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* SCP Lab */
+    .lab-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .input-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hex-input { flex: 1; min-width: 210px; font-family: var(--font-mono) !important; }
+    .preview-box {
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; word-break: break-all;
+    }
+    .log-box {
+      font-family: var(--font-mono); font-size: 12px; line-height: 1.55;
+      background: var(--log-bg); color: var(--log-fg);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      height: 310px; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+    }
+    .log-tx { color: #38bdf8; }
+    .log-rx { color: #34d399; }
+    .log-err { color: #f87171; }
+    .log-info { color: #a78bfa; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; bottom: 18px; right: 18px;
+      display: flex; flex-direction: column; gap: 8px; z-index: 999;
+      max-width: min(370px, calc(100vw - 36px));
+    }
+    .toast {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent); color: var(--text);
+      padding: 10px 14px; border-radius: 10px; font-size: 13px;
+      box-shadow: var(--shadow); animation: fadeIn 0.18s ease;
+    }
+    .toast.ok { border-left-color: var(--success); }
+    .toast.warn { border-left-color: var(--warning); }
+    .toast.err { border-left-color: var(--danger); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .footer-note {
+      margin-top: 22px; padding: 12px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 12px; color: var(--text-muted);
+    }
+
+    .range-row { display: flex; align-items: center; gap: 12px; }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .range-val { font-family: var(--font-mono); font-size: 15px; font-weight: 700; min-width: 52px; text-align: right; color: var(--accent); }
+
+    .scope-canvas {
+      width: 100%; height: 170px; display: block;
+      background: var(--log-bg); border: 1px solid var(--border); border-radius: 10px;
+    }
+
+    .scan-table-wrap {
+      max-height: 270px; overflow: auto; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--surface-2);
+    }
+    .scan-table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: var(--font-mono); }
+    .scan-table th, .scan-table td {
+      padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border);
+    }
+    .scan-table th { position: sticky; top: 0; background: var(--surface-3); color: var(--text-muted); font-weight: 700; }
+
+    @media (max-width: 720px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .metrics-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">USB</div>
+        <div>
+          <div class="brand-title">
+            IQOS USB Control <span class="badge accent">v2.5</span>
+            <span id="connBadge" class="badge"><span id="connDot" class="dot"></span><span id="connText">未連線</span></span>
+          </div>
+          <div id="deviceSubtitle" class="brand-sub">WebHID · VID 0x2759 · Report 0x3F · 純本機單頁工具（免帳號、零連網）</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btnConnect" class="btn-primary">🔌 連接 IQOS (USB)</button>
+        <button id="btnConnectAll" class="btn-sm" title="若在過濾清單看不到裝置，可掃描所有 HID 裝置">掃描全部 HID</button>
+        <button id="btnDisconnect" class="btn-danger btn-sm" style="display:none;">斷開</button>
+        <button id="btnRefresh" class="btn-sm" disabled>↻ 重新讀取</button>
+        <button id="btnDownload" class="btn-sm" title="下載成單一 HTML 檔到你的電腦，再用 Chrome / Edge 直接拖進去打開">⬇️ 下載 HTML</button>
+        <button id="btnDemo" class="btn-sm" title="不插實體機器也可先試用全部功能">模擬展示</button>
+      </div>
+    </header>
+
+    <!-- Environment / Usage Alerts -->
+    <div id="envAlert" class="alert warn" style="display:none;">
+      <div id="envAlertBody"></div>
+      <button class="alert-close" onclick="this.parentElement.style.display='none'">×</button>
+    </div>
+
+    <div id="tipAlert" class="alert info">
+      <div>
+        <strong>使用提醒：</strong>請使用<strong>支援資料傳輸的 USB-C 線</strong>（例如原廠線）；分體機（ILUMA / PRIME / i / i PRIME）修改煙桿設定前請先把<strong>煙桿放回充電盒內</strong>，並關閉官方 IQOS 程式避免搶佔 USB。
+      </div>
+      <button class="alert-close" onclick="this.parentElement.style.display='none'">×</button>
+    </div>
+
+    <!-- Hero Visual + Quick Metrics -->
+    <section class="hero-grid">
+      <div class="device-visual-card">
+        <svg id="deviceSvg" width="120" height="120" viewBox="0 0 120 120" aria-label="IQOS Device Preview">
+          <defs>
+            <linearGradient id="devGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop id="gradStop1" offset="0%" stop-color="#1e293b"/>
+              <stop id="gradStop2" offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+            <linearGradient id="batGrad" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="var(--accent)"/>
+              <stop offset="100%" stop-color="var(--accent-2)"/>
+            </linearGradient>
+          </defs>
+          <!-- Charger Body -->
+          <rect x="26" y="14" width="44" height="92" rx="14" fill="url(#devGrad)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+          <!-- Wrap accent -->
+          <rect id="wrapAccent" x="26" y="14" width="17" height="92" rx="10" fill="rgba(255,255,255,0.08)"/>
+          <!-- Battery vertical indicator -->
+          <rect x="57" y="34" width="5" height="52" rx="2.5" fill="rgba(255,255,255,0.12)"/>
+          <rect id="svgBatFill" x="57" y="86" width="5" height="0" rx="2.5" fill="url(#batGrad)"/>
+          <!-- Holder Body -->
+          <rect id="svgHolder" x="78" y="22" width="18" height="82" rx="9" fill="url(#devGrad)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+          <!-- Holder Touchscreen -->
+          <rect id="svgScreen" x="82" y="42" width="10" height="24" rx="4" fill="#020617" stroke="var(--accent)" stroke-width="1"/>
+          <circle id="svgLed" cx="87" cy="54" r="2.6" fill="var(--accent)"/>
+        </svg>
+        <div id="heroDeviceName" class="device-name-tag">ILUMA i PRIME</div>
+        <div id="heroEditionTag" class="device-edition-tag">午夜黑 · Midnight Black</div>
+      </div>
+
+      <div class="metrics-strip">
+        <div class="metric-card">
+          <div class="metric-label"><span>電池電量</span><span id="mBatStatus">--</span></div>
+          <div id="mBattery" class="metric-val">--</div>
+          <div id="mVoltage" class="metric-sub">電芯 -- mV</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label"><span>累計總根數</span><span>Sticks</span></div>
+          <div id="mSticks" class="metric-val">--</div>
+          <div id="mPuffs" class="metric-sub">總口數 --</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label"><span>今日抽吸 / 花費</span><span id="mTodayGoal">--</span></div>
+          <div id="mTodaySticks" class="metric-val">0 根</div>
+          <div id="mTodaySpend" class="metric-sub">NT$ 0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label"><span>主機溫度 / 插彈</span><span>Sensor</span></div>
+          <div id="mTemp" class="metric-val">--</div>
+          <div id="mStickState" class="metric-sub">插彈 --</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label"><span>健康評級</span><span id="mDaysUsed">-- 天</span></div>
+          <div id="mHealthGrade" class="metric-val">--</div>
+          <div id="mErrorSummary" class="metric-sub">錯誤碼 --</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label"><span>上次抽吸時長</span><span>Last Stick</span></div>
+          <div id="mLastDur" class="metric-val">--</div>
+          <div id="mModelCode" class="metric-sub">型號代碼 --</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model selector -->
+    <section class="model-bar">
+      <span class="model-bar-label">機型：</span>
+      <button class="pill active" data-model="iluma-i-prime">ILUMA i PRIME</button>
+      <button class="pill" data-model="iluma-i">ILUMA i</button>
+      <button class="pill" data-model="iluma-i-one">ILUMA i ONE</button>
+      <button class="pill" data-model="iluma-prime">ILUMA PRIME</button>
+      <button class="pill" data-model="iluma">ILUMA</button>
+      <button class="pill" data-model="iluma-one">ILUMA ONE</button>
+      <label class="checkbox-inline" title="解除機型過濾，在任何機型上皆顯示全部設定卡片">
+        <input type="checkbox" id="chkUnlockAll" checked />
+        解鎖顯示全部設定
+      </label>
+    </section>
+
+    <!-- Tabs & Auto-poll -->
+    <div class="toolbar">
+      <nav class="tabs">
+        <button class="tab active" data-tab="control">⚙️ 設定控制</button>
+        <button class="tab" data-tab="stats">📊 統計與花費</button>
+        <button class="tab" data-tab="health">🩺 電池體檢與驗機</button>
+        <button class="tab" data-tab="devices">🎨 多裝置與外觀</button>
+        <button class="tab" data-tab="secret">🔓 隱藏功能</button>
+        <button class="tab" data-tab="lab">🧪 SCP 除錯台</button>
+      </nav>
+      <label class="checkbox-inline" style="margin-left:0;">
+        <input type="checkbox" id="chkAutoPoll" />
+        每 5 秒自動更新狀態
+      </label>
+    </div>
+
+    <!-- =================================================================
+         PANEL 1: CONTROL & PRESETS & COOLDOWN LOCK
+    ================================================================= -->
+    <main id="panel-control" class="panel active">
+      <div class="grid">
+        <!-- Setting Presets & Backup -->
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">✨ 一鍵情境預設檔與設定備份 <span class="badge accent">Presets</span></div>
+              <div class="card-desc">點一下即可批次寫入亮度、FlexBattery、FlexPuff、Pause、AutoStart、手勢與震動設定</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="btnSavePreset" class="btn-sm">＋ 存為自訂預設檔</button>
+              <button id="btnExportCfg" class="btn-sm">匯出設定 JSON</button>
+              <button id="btnImportCfg" class="btn-sm">匯入設定</button>
+              <input id="fileImportCfg" type="file" accept="application/json" style="display:none;" />
+            </div>
+          </div>
+          <div id="presetsWrap" class="presets-row"></div>
+        </div>
+
+        <!-- LED Brightness -->
+        <div class="card" data-cap="brightness">
+          <div class="card-head">
+            <div>
+              <div class="card-title">💡 LED 亮度 <span class="badge">Brightness</span></div>
+              <div class="card-desc">同步調整充電盒燈號與煙桿觸控螢幕亮度</div>
+            </div>
+            <span id="stBrightness" class="state-tag">--</span>
+          </div>
+          <div class="seg">
+            <button id="btnBrightHigh" class="ctrl" disabled>高亮度 High</button>
+            <button id="btnBrightLow" class="ctrl" disabled>低亮度 Low</button>
+          </div>
+        </div>
+
+        <!-- FlexBattery -->
+        <div class="card" data-cap="flexbattery">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🔋 FlexBattery <span class="badge accent">ILUMA i</span></div>
+              <div class="card-desc">性能模式（連抽最多 3 根）或 Eco 節能模式（延長電池壽命）</div>
+            </div>
+            <span id="stFlexBattery" class="state-tag">--</span>
+          </div>
+          <div class="seg">
+            <button id="btnBatPerf" class="ctrl" disabled>性能 Performance</button>
+            <button id="btnBatEco" class="ctrl" disabled>節能 Eco</button>
+          </div>
+        </div>
+
+        <!-- FlexPuff -->
+        <div class="card" data-cap="flexpuff">
+          <div class="card-head">
+            <div>
+              <div class="card-title">💨 FlexPuff <span class="badge accent">ILUMA i</span></div>
+              <div class="card-desc">智慧感測抽吸節奏，最多自動延伸 +4 口（0xD2 引擎）</div>
+            </div>
+            <span id="stFlexPuff" class="state-tag">--</span>
+          </div>
+          <div class="seg">
+            <button id="btnFpOn" class="ctrl" disabled>開啟 ON</button>
+            <button id="btnFpOff" class="ctrl" disabled>關閉 OFF</button>
+          </div>
+        </div>
+
+        <!-- Pause Mode -->
+        <div class="card" data-cap="pausemode">
+          <div class="card-head">
+            <div>
+              <div class="card-title">⏸️ Pause Mode 暫停模式 <span class="badge accent">ILUMA i</span></div>
+              <div class="card-desc">抽吸中途可暫停最多 8 分鐘後繼續使用（需性能模式）</div>
+            </div>
+            <span id="stPause" class="state-tag">--</span>
+          </div>
+          <div class="seg">
+            <button id="btnPauseOn" class="ctrl" disabled>開啟 ON</button>
+            <button id="btnPauseOff" class="ctrl" disabled>關閉 OFF</button>
+          </div>
+        </div>
+
+        <!-- AutoStart -->
+        <div class="card" data-cap="autostart">
+          <div class="card-head">
+            <div>
+              <div class="card-title">⚡ AutoStart 自動加熱 <span class="badge accent">ILUMA i</span></div>
+              <div class="card-desc">插入煙彈自動啟動預熱，免長按實體鍵</div>
+            </div>
+            <span id="stAutoStart" class="state-tag">--</span>
+          </div>
+          <div class="seg">
+            <button id="btnAutoOn" class="ctrl" disabled>開啟 ON</button>
+            <button id="btnAutoOff" class="ctrl" disabled>關閉 OFF</button>
+          </div>
+        </div>
+
+        <!-- Smart Gesture -->
+        <div class="card" data-cap="smartgesture">
+          <div class="card-head">
+            <div>
+              <div class="card-title">👋 Smart Gesture 智慧手勢 <span class="badge">僅寫入</span></div>
+              <div class="card-desc">抬起顯示電量／輕點兩下顯示剩餘次數（硬體無回讀）</div>
+            </div>
+            <span id="stGesture" class="state-tag">未設定</span>
+          </div>
+          <div class="seg">
+            <button id="btnGestOn" class="ctrl" disabled>開啟 ON</button>
+            <button id="btnGestOff" class="ctrl" disabled>關閉 OFF</button>
+          </div>
+        </div>
+
+        <!-- Device Lock + Cooldown Lock -->
+        <div class="card" data-cap="lock">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🔒 裝置鎖 & 倒數冷卻鎖 <span class="badge">Cooldown</span></div>
+              <div class="card-desc">手動上鎖／解鎖，或設定倒數計時自動解鎖幫助節制抽吸</div>
+            </div>
+            <span id="stLock" class="state-tag">--</span>
+          </div>
+          <div class="seg">
+            <button id="btnLock" class="ctrl" disabled>🔒 鎖定裝置</button>
+            <button id="btnUnlock" class="ctrl" disabled>🔓 立即解鎖</button>
+          </div>
+          <div class="cooldown-box">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button class="ctrl btn-xs" data-cool="15" disabled>鎖 15 分</button>
+              <button class="ctrl btn-xs" data-cool="30" disabled>鎖 30 分</button>
+              <button class="ctrl btn-xs" data-cool="60" disabled>鎖 60 分</button>
+              <input id="customCoolMin" type="number" min="1" max="720" value="45" style="width:66px; padding:4px 6px; font-size:12px;" />
+              <button id="btnCustomCool" class="ctrl btn-xs" disabled>自訂(分)</button>
+            </div>
+            <div id="cooldownActiveWrap" style="display:none;">
+              <div class="cooldown-timer">
+                <span id="cooldownCountdown">00:00</span>
+                <button id="btnCancelCool" class="btn-xs btn-success">提前解鎖</button>
+              </div>
+              <div class="progress-bar"><div id="cooldownBar" class="progress-fill" style="width:100%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Find IQOS -->
+        <div class="card" data-cap="find">
+          <div class="card-head">
+            <div>
+              <div class="card-title">📳 尋找裝置 / 震動測試 <span class="badge">Find IQOS</span></div>
+              <div class="card-desc">立即觸發主機震動，快速測試 USB 雙向通訊是否正常</div>
+            </div>
+            <span id="stFind" class="state-tag">待命</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="btnVibPulse" class="ctrl btn-primary" style="flex:1;" disabled>震動 1 秒</button>
+            <button id="btnVibStart" class="ctrl" disabled>持續震動</button>
+            <button id="btnVibStop" class="ctrl" disabled>停止</button>
+          </div>
+        </div>
+
+        <!-- Vibration Alerts -->
+        <div class="card span-2" data-cap="vibration">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🔔 震動提示細項設定 <span class="badge">Vibration Alerts</span></div>
+              <div class="card-desc">勾選所需項目後點「套用震動設定」，寫入後會自動回讀驗證</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span id="stVibRaw" class="state-tag">--</span>
+              <button id="btnApplyVib" class="ctrl btn-primary btn-sm" disabled>套用震動設定</button>
+            </div>
+          </div>
+          <div class="vib-grid">
+            <div class="toggle-row">
+              <div><div class="toggle-name">加熱開始</div><div class="toggle-sub">Heating Start (0x0100)</div></div>
+              <label class="switch"><input type="checkbox" id="vibHeating" class="ctrl-chk" disabled /><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-name">加熱完成／可開始</div><div class="toggle-sub">Ready to Use (0x1000)</div></div>
+              <label class="switch"><input type="checkbox" id="vibStarting" class="ctrl-chk" disabled /><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-name">即將結束（最後 2 口）</div><div class="toggle-sub">Puff End (0x0001)</div></div>
+              <label class="switch"><input type="checkbox" id="vibPuffEnd" class="ctrl-chk" disabled /><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-name">手動結束</div><div class="toggle-sub">Manual End (0x0010)</div></div>
+              <label class="switch"><input type="checkbox" id="vibManual" class="ctrl-chk" disabled /><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row" id="vibChargeRow">
+              <div><div class="toggle-name">開始充電震動</div><div class="toggle-sub">Charge Start（分體機）</div></div>
+              <label class="switch"><input type="checkbox" id="vibCharge" class="ctrl-chk" disabled /><span class="slider"></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- =================================================================
+         PANEL 2: DAILY STATS, SPEND & 7-DAY RHYTHM
+    ================================================================= -->
+    <section id="panel-stats" class="panel">
+      <div class="grid">
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">💰 花費與抽吸參數設定 <span class="badge">本機保存</span></div>
+              <div class="card-desc">每次插上 USB 自動依據裝置終身累計根數差值推算今日與本月消耗，資料僅存於本機瀏覽器</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <select id="selCurrency">
+                <option value="NT$">NT$ 台幣</option>
+                <option value="¥">¥ 人民幣 / 日圓</option>
+                <option value="HK$">HK$ 港幣</option>
+                <option value="US$">US$ 美元</option>
+                <option value="€">€ 歐元</option>
+              </select>
+              <label style="font-size:12px; color:var(--text-muted);">單包價 <input id="inpPackPrice" type="number" min="1" step="1" value="180" style="width:76px;" /></label>
+              <label style="font-size:12px; color:var(--text-muted);">每包根數 <input id="inpPackSize" type="number" min="1" max="50" value="20" style="width:58px;" /></label>
+              <label style="font-size:12px; color:var(--text-muted);">每日目標 <input id="inpDailyGoal" type="number" min="1" max="100" value="15" style="width:58px;" /></label>
+            </div>
+          </div>
+
+          <div class="kv-list">
+            <div class="kv"><span class="k">今日抽吸</span><span id="spTodaySticks" class="v">0 根 (0.00 包)</span></div>
+            <div class="kv"><span class="k">今日花費</span><span id="spTodayCost" class="v">NT$ 0</span></div>
+            <div class="kv"><span class="k">本月累計</span><span id="spMonthSticks" class="v">0 根 (0.00 包)</span></div>
+            <div class="kv"><span class="k">本月花費</span><span id="spMonthCost" class="v">NT$ 0</span></div>
+            <div class="kv"><span class="k">生涯總花費估算</span><span id="spLifeCost" class="v">--</span></div>
+            <div class="kv"><span class="k">平均每口成本</span><span id="spCostPerPuff" class="v">--</span></div>
+            <div class="kv"><span class="k">平均口數／根</span><span id="spAvgPuffs" class="v">--</span></div>
+            <div class="kv"><span class="k">上一根使用時長</span><span id="spLastDur" class="v">--</span></div>
+            <div class="kv"><span class="k">累計加熱總時間</span><span id="spUsageTime" class="v">--</span></div>
+          </div>
+        </div>
+
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">📈 近 7 日抽吸節律 <span id="goalBadge" class="badge">目標 15 根/日</span></div>
+              <div class="card-desc">橘紅色代表超過每日目標；每次連線會自動更新當日紀錄，也可手動補記</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="btnAddStickManual" class="btn-sm">＋ 手動記 1 根</button>
+              <button id="btnClearHistory" class="btn-sm btn-danger">清除本機紀錄</button>
+            </div>
+          </div>
+          <div id="chart7Day" class="chart-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         PANEL 3: BATTERY HEALTH & HARDWARE DIAGNOSTICS
+    ================================================================= -->
+    <section id="panel-health" class="panel">
+      <div class="grid">
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🩺 電池健康體檢與虛電評估 <span class="badge accent">毫伏級監測</span></div>
+              <div class="card-desc">比對即時電芯電壓（mV）、回報電量（%）、溫度與累計使用根數，評估電池老化與虛電異常</div>
+            </div>
+            <button id="btnRefreshHealth" class="ctrl btn-sm" disabled>↻ 重新體檢</button>
+          </div>
+
+          <div class="health-banner">
+            <div>
+              <div style="font-size:12px; color:var(--text-muted);">綜合電池狀態評估</div>
+              <div id="healthTitle" class="health-score">--</div>
+              <div id="healthDesc" style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">請先連接 IQOS USB 裝置以進行即時電壓體檢。</div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <div class="kv" style="min-width:165px;"><span class="k">煙桿電壓 (0xC9)</span><span id="hHolderVolt" class="v">-- mV</span></div>
+              <div class="kv" style="min-width:165px;"><span class="k">盒體電壓 (0xC0)</span><span id="hChargerVolt" class="v">-- mV</span></div>
+            </div>
+          </div>
+
+          <div class="volt-scale">
+            <div style="display:flex; justify-content:space-between; font-size:12px;">
+              <span>鋰電池開路電壓區間（3.30V 空電 ～ 4.20V 滿電）</span>
+              <span id="hVoltPct" style="font-family:var(--font-mono); color:var(--accent);">--</span>
+            </div>
+            <div class="progress-bar"><div id="hVoltBar" class="progress-fill" style="width:0%;"></div></div>
+            <div class="volt-labels"><span>3300 mV</span><span>3600 mV</span><span>3850 mV</span><span>4050 mV</span><span>4200 mV</span></div>
+          </div>
+        </div>
+
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🪪 真機硬體身分與二手驗機資訊</div>
+              <div class="card-desc">直讀充電盒（0xC0）與煙桿（0xC9）底層識別資訊、累計使用天數與錯誤碼</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="btnCopyReport" class="btn-sm">📋 複製驗機報告</button>
+              <button id="btnExportReport" class="btn-sm">⬇️ 匯出 JSON 報告</button>
+            </div>
+          </div>
+          <div class="kv-list">
+            <div class="kv"><span class="k">USB 產品名稱</span><span id="infoProduct" class="v">--</span></div>
+            <div class="kv"><span class="k">USB VID / PID</span><span id="infoVidPid" class="v">--</span></div>
+            <div class="kv"><span class="k">主機序號 (Serial)</span><span id="infoSerial" class="v">--</span></div>
+            <div class="kv"><span class="k">型號代碼 (Model)</span><span id="infoModel" class="v">--</span></div>
+            <div class="kv"><span class="k">辨識機型</span><span id="infoDetected" class="v">--</span></div>
+            <div class="kv"><span class="k">充電盒／主機韌體</span><span id="infoFwCharger" class="v">--</span></div>
+            <div class="kv"><span class="k">煙桿韌體</span><span id="infoFwHolder" class="v">--</span></div>
+            <div class="kv"><span class="k">已服役天數 (Days)</span><span id="infoDaysUsed" class="v">--</span></div>
+            <div class="kv"><span class="k">累計抽吸根數</span><span id="infoSticks" class="v">--</span></div>
+            <div class="kv"><span class="k">累計總口數</span><span id="infoPuffs" class="v">--</span></div>
+            <div class="kv"><span class="k">硬體錯誤碼 (0x82)</span><span id="infoError" class="v">--</span></div>
+            <div class="kv"><span class="k">插彈感測 (0x81)</span><span id="infoStickState" class="v">--</span></div>
+          </div>
+        </div>
+
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🛠️ 一鍵自助排障工具</div>
+              <div class="card-desc">遇到誤鎖、震動卡住或讀值異常時可快速復原</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnQuickUnlock" class="ctrl btn-success" disabled>🔓 一鍵強制解鎖</button>
+            <button id="btnQuickStopVib" class="ctrl" disabled>🔇 停止異常震動</button>
+            <button id="btnQuickDeepRead" class="ctrl" disabled>🔍 深度重新掃描全部暫存器</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         PANEL 4: MY DEVICES & APPEARANCE STUDIO
+    ================================================================= -->
+    <section id="panel-devices" class="panel">
+      <div class="grid">
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">📱 我的 IQOS 裝置管理 <span class="badge">依序號自動保存</span></div>
+              <div class="card-desc">每次連接新主機時會自動歸檔其序號、機型與獨立每日紀錄；可自訂暱稱方便區分多台機器</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input id="inpDevNickname" type="text" placeholder="幫目前裝置取個暱稱（例：辦公室主力）" style="width:230px;" />
+              <button id="btnSaveDevName" class="btn-primary btn-sm">儲存暱稱</button>
+            </div>
+          </div>
+          <div id="deviceListWrap" class="device-list"></div>
+        </div>
+
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🎨 介面霓虹主題（5 種）</div>
+              <div class="card-desc">即時切換整體視覺配色並自動記憶在本機</div>
+            </div>
+          </div>
+          <div id="themeGrid" class="theme-grid"></div>
+        </div>
+
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">✨ ILUMA 機身配色外觀預覽（6 款經典／限量色）</div>
+              <div class="card-desc">選擇你的實機顏色，同步更新上方裝置視覺圖</div>
+            </div>
+          </div>
+          <div id="editionGrid" class="edition-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         PANEL 5: HIDDEN / ENGINEER FEATURES
+    ================================================================= -->
+    <section id="panel-secret" class="panel">
+      <div class="grid">
+        <!-- 1. Custom 0-100% Stealth LED Brightness -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🕶️ 無段 LED 亮度 / 隱身熄燈 <span class="badge warn">官方隱藏</span></div>
+              <div class="card-desc">官方僅開放 30% 與 100%；透過底層 SCP 可自由寫入 <code>0x00</code>(0% 全關燈) ～ <code>0x64</code>(100%)</div>
+            </div>
+            <span id="stStealthBright" class="state-tag">--</span>
+          </div>
+          <div class="range-row">
+            <input id="rngCustomBright" type="range" min="0" max="100" value="10" />
+            <span id="lblCustomBright" class="range-val">10%</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="ctrl btn-xs" data-bpct="0" disabled>🕶️ 0% 隱身全關</button>
+            <button class="ctrl btn-xs" data-bpct="10" disabled>10% 微光</button>
+            <button class="ctrl btn-xs" data-bpct="30" disabled>30% 原廠低</button>
+            <button class="ctrl btn-xs" data-bpct="50" disabled>50% 居中</button>
+            <button class="ctrl btn-xs" data-bpct="100" disabled>100% 原廠高</button>
+            <button id="btnApplyCustomBright" class="ctrl btn-primary btn-xs" style="margin-left:auto;" disabled>寫入自訂亮度</button>
+          </div>
+        </div>
+
+        <!-- 2. Vibration Rhythm / Morse Synthesizer -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🎵 震動節奏合成器 / 馬達測試 <span class="badge accent">趣味實驗</span></div>
+              <div class="card-desc">直接驅動主機震動馬達播放自訂節奏（SOS 摩斯密碼、心跳雙震、三連快震）</div>
+            </div>
+            <span id="stRhythm" class="state-tag">待命</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="ctrl btn-sm" data-rhythm="heartbeat" disabled>💓 心跳雙震</button>
+            <button class="ctrl btn-sm" data-rhythm="triple" disabled>⚡ 三連快震</button>
+            <button class="ctrl btn-sm" data-rhythm="sos" disabled>🆘 SOS 摩斯碼</button>
+            <button id="btnStopRhythm" class="ctrl btn-sm btn-danger" disabled>停止</button>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-muted);">
+            馬達驅動強度/時長位元組：
+            <input id="inpVibParam" type="number" min="1" max="255" value="30" style="width:66px; padding:3px 6px; font-size:12px;" />
+            <span style="font-family:var(--font-mono);">(預設 30 = 0x1E)</span>
+          </div>
+        </div>
+
+        <!-- 3. Second-Hand Mirror (3-Chip Identity Matcher) -->
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🔍 二手照妖鏡：三晶片序號與原配比對 <span class="badge warn">官方隱藏</span></div>
+              <div class="card-desc">分別直讀充電盒（<code>0xC0</code>）、煙桿（<code>0xC9</code>）與內部加熱引擎（<code>0xD2</code>）的隱藏序號與韌體，排查換殼或拼裝盒桿</div>
+            </div>
+            <button id="btnRunMirror" class="ctrl btn-primary btn-sm" disabled>🔎 執行三晶片深度驗機</button>
+          </div>
+          <div class="kv-list">
+            <div class="kv"><span class="k">充電盒 PN (0xC0 00 03)</span><span id="mirChargerPn" class="v">--</span></div>
+            <div class="kv"><span class="k">煙桿 PN (0xC9 00 03)</span><span id="mirHolderPn" class="v">--</span></div>
+            <div class="kv"><span class="k">加熱引擎 PN (0xD2 00 03)</span><span id="mirEnginePn" class="v">--</span></div>
+            <div class="kv"><span class="k">充電盒韌體 (0xC0)</span><span id="mirChargerFw" class="v">--</span></div>
+            <div class="kv"><span class="k">煙桿控制韌體 (0xC9)</span><span id="mirHolderFw" class="v">--</span></div>
+            <div class="kv"><span class="k">加熱引擎韌體 (0xD2)</span><span id="mirEngineFw" class="v">--</span></div>
+          </div>
+          <div id="mirVerdict" class="preview-box" style="color:var(--text-muted);">按下「執行三晶片深度驗機」讀取盒、桿、引擎三端識別碼進行比對。</div>
+        </div>
+
+        <!-- 4. Live Voltage & Temp Oscilloscope -->
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">📉 實時電壓／溫度示波器 <span class="badge accent">即時波形</span></div>
+              <div class="card-desc">每 1.5 秒採樣並繪製電芯毫伏電壓（青線 mV）與溫度（橘線 °），即時觀察充電曲線或電芯壓降</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span id="scopeReadout" class="state-tag">-- mV / --°</span>
+              <button id="btnScopeToggle" class="ctrl btn-primary btn-sm" disabled>▶ 開始錄製波形</button>
+              <button id="btnScopeClear" class="btn-sm">清空</button>
+            </div>
+          </div>
+          <canvas id="scopeCanvas" class="scope-canvas" width="960" height="170"></canvas>
+        </div>
+
+        <!-- 5. Raw Telemetry Blocks & Device Clock Decoder -->
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🧬 隱藏遙測區塊 & 內部時鐘原始解碼 <span class="badge">Extended SCP</span></div>
+              <div class="card-desc">直接解碼官方隱藏的 8-Byte 遙測紀錄（<code>0xC9 0x10</code>）與主機內部時鐘（<code>0xC0 0x10</code>）</div>
+            </div>
+            <button id="btnReadRawTel" class="ctrl btn-sm" disabled>↻ 讀取隱藏遙測</button>
+          </div>
+          <div id="rawClockBox" class="preview-box" style="color:var(--text-muted);">內部時鐘原始位元組：--</div>
+          <div class="scan-table-wrap">
+            <table class="scan-table">
+              <thead><tr><th>#</th><th>Tag</th><th>推斷欄位</th><th>u16 值</th><th>原始 8-Byte HEX</th></tr></thead>
+              <tbody id="telBlocksBody"><tr><td colspan="5" style="color:var(--text-dim);">尚未讀取</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 6. Safe Read-Only Register Scanner -->
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">📡 安全只讀 SCP 暫存器探索掃描器 <span class="badge ok">100% 只讀安全</span></div>
+              <div class="card-desc">自動掃描指定晶片之只讀暫存器（絕不送出任何寫入位元），探索未公開資料並可匯出 JSON Dump</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <select id="scanTarget">
+                <option value="0xC0">0xC0 充電盒／主機</option>
+                <option value="0xC9">0xC9 煙桿</option>
+                <option value="0xD2">0xD2 加熱引擎</option>
+              </select>
+              <select id="scanRange">
+                <option value="0x00-0x2F">系統／設定區 (0x00–0x2F)</option>
+                <option value="0x80-0x9F" selected>感測／統計區 (0x80–0x9F)</option>
+                <option value="0x00-0x9F">完整探索 (0x00–0x9F)</option>
+              </select>
+              <button id="btnStartScan" class="ctrl btn-primary btn-sm" disabled>▶ 開始掃描</button>
+              <button id="btnStopScan" class="btn-sm btn-danger" style="display:none;">停止</button>
+              <button id="btnExportScan" class="btn-sm">匯出 Dump</button>
+            </div>
+          </div>
+          <div class="progress-bar"><div id="scanProgress" class="progress-fill" style="width:0%;"></div></div>
+          <div class="scan-table-wrap">
+            <table class="scan-table">
+              <thead><tr><th>Reg</th><th>Req HEX</th><th>Resp HEX (Payload)</th><th>u16[0]</th><th>ASCII</th></tr></thead>
+              <tbody id="scanResultsBody"><tr><td colspan="5" style="color:var(--text-dim);">選擇目標晶片與區間後點「開始掃描」</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         PANEL 6: SCP LAB CONSOLE
+    ================================================================= -->
+    <section id="panel-lab" class="panel">
+      <div class="grid">
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🧪 SCP 單步指令測試與自訂封包</div>
+              <div class="card-desc">USB HID Report ID <code>0x3F</code>，支援 Classic 幀（自動補 CRC-8/ATM <code>0x07</code>）與 Extended 幀（自動補長度與 CRC-16/OpenSafety-B <code>0x755B</code>）</div>
+            </div>
+          </div>
+          <div class="lab-chips" id="labQuickBtns"></div>
+          <div class="input-row">
+            <input id="customHex" class="hex-input" type="text" value="C0 02 23" placeholder="輸入 HEX（不含 Report ID 與長度，例：C0 02 23）" />
+            <select id="selCrcMode">
+              <option value="crc8" selected>自動補 CRC-8 (Classic)</option>
+              <option value="crc16">自動封裝 CRC-16 (Extended: addr hdr payload...)</option>
+              <option value="raw">原樣發送（不補 CRC）</option>
+            </select>
+            <button id="btnSendRaw" class="ctrl btn-primary" disabled>發送指令</button>
+          </div>
+          <div id="rawPreview" class="preview-box">HID Report 0x3F 預覽：--</div>
+        </div>
+
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title">📜 即時封包日誌 (TX / RX / ASYNC)</div>
+              <div class="card-desc">完整記錄所有發送與回傳封包，除錯或排查不同韌體批次必備</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="btnCopyLog" class="btn-sm">複製日誌</button>
+              <button id="btnClearLog" class="btn-sm">清空</button>
+            </div>
+          </div>
+          <div id="logBox" class="log-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <strong>隱私與免責聲明：</strong>本工具為純本機執行的開源協定實作，所有 USB 通訊透過瀏覽器 WebHID 直接與您的裝置互動，所有紀錄（花費、裝置清單、預設檔、主題）僅保存於您電腦瀏覽器的 <code>localStorage</code>，零連網、不上傳任何序號。本工具與 Philip Morris International (PMI) 無任何隸屬關係。
+    </footer>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Snapshot pristine HTML before any runtime DOM mutations for one-click download
+      const CLEAN_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+      // =====================================================================
+      // 1. SCP Protocol Core (Verified against Sphere / iqos crate / iqos-scope)
+      // =====================================================================
+      const IQOS_VID = 0x2759;
+      const HID_REPORT_ID = 0x3F;
+      const HID_REPORT_LEN = 63;
+      const CLASSIC_PAYLOAD_LEN = [0, 4, 14, 24];
+
+      function crc8(bytes) {
+        let c = 0;
+        for (let i = 0; i < bytes.length; i++) {
+          c ^= bytes[i];
+          for (let b = 0; b < 8; b++) {
+            c = (c & 0x80) ? (((c << 1) ^ 0x07) & 0xFF) : ((c << 1) & 0xFF);
+          }
+        }
+        return c;
+      }
+
+      function crc16(bytes) {
+        let c = 0;
+        for (let i = 0; i < bytes.length; i++) {
+          c ^= (bytes[i] << 8);
+          for (let b = 0; b < 8; b++) {
+            c = (c & 0x8000) ? (((c << 1) ^ 0x755B) & 0xFFFF) : ((c << 1) & 0xFFFF);
+          }
+        }
+        return c;
+      }
+
+      function classicFrame(addr, header, id, payload = []) {
+        const expected = CLASSIC_PAYLOAD_LEN[(header >> 2) & 3] ?? 0;
+        if (payload.length !== expected) {
+          throw new Error(`SCP frame 0x${header.toString(16)} expects ${expected} payload bytes, got ${payload.length}`);
+        }
+        const body = [header, id, ...payload];
+        return new Uint8Array([addr, ...body, crc8(body)]);
+      }
+
+      function extendedFrame(addr, header, payload = []) {
+        if (!(header & 0x10) || payload.length > 0xFF) {
+          throw new Error(`Invalid extended header 0x${header.toString(16)}`);
+        }
+        const body = [header, payload.length, ...payload];
+        const c = crc16(body);
+        return new Uint8Array([addr, ...body, c & 0xFF, (c >> 8) & 0xFF]);
+      }
+
+      function getReg(addr, reg) {
+        return classicFrame(addr, reg & 3, (reg >> 2) & 0xFF, []);
+      }
+
+      function zeros(n) { return new Array(n).fill(0); }
+
+      function toHex(arr) {
+        return Array.from(arr).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+      }
+
+      function parseHexInput(str) {
+        const cleaned = str.replace(/0x/gi, ' ').trim();
+        if (!cleaned) return [];
+        const parts = cleaned.split(/[\s,]+/).filter(Boolean);
+        return parts.map(p => {
+          if (!/^[0-9a-fA-F]{1,2}$/.test(p)) throw new Error(`無效 HEX: ${p}`);
+          return parseInt(p, 16);
+        });
+      }
+
+      const CMD = {
+        // Identity & Telemetry
+        SERIAL:          () => getReg(0xC0, 0x0C),
+        HOLDER_PN:       () => classicFrame(0xC9, 0x00, 0x03),
+        ENGINE_PN:       () => classicFrame(0xD2, 0x00, 0x03),
+        MODEL_CODE:      () => getReg(0xC9, 0x88),
+        FW_CHARGER:      () => classicFrame(0xC0, 0x00, 0x00),
+        FW_HOLDER:       () => classicFrame(0xC9, 0x00, 0x00),
+        FW_ENGINE:       () => classicFrame(0xD2, 0x00, 0x00),
+        BATTERY:         () => getReg(0xC0, 0x90),
+        VOLTAGE_HOLDER:  () => getReg(0xC9, 0x83),
+        TEMP_OR_CHGVOLT: () => getReg(0xC0, 0x84), // 0xC0 0x00 0x21 0xE7
+        STICK_STATE:     () => getReg(0xC0, 0x81),
+        ERROR_STATE:     () => getReg(0xC0, 0x82),
+        COUNTERS:        () => getReg(0xC9, 0x86),
+        LAST_SESSION:    () => getReg(0xC9, 0x85),
+        // Extended diagnostic frames (CRC-16 OpenSafety-B)
+        LOAD_TIMESTAMP:  () => extendedFrame(0xC0, 0x10, [0x00, 0x04]),
+        LOAD_TELEMETRY:  () => extendedFrame(0xC9, 0x10, [0x01, 0x01]),
+
+        // Brightness (supports custom 0x00..0x64)
+        LOAD_BRIGHTNESS: () => classicFrame(0xC0, 0x02, 0x23),
+        SET_BRIGHTNESS_CUSTOM: (pct) => {
+          const v = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+          return [
+            classicFrame(0xC0, 0x46, 0x23, [v, 0, 0, 0]),
+            classicFrame(0xC0, 0x02, 0x23),
+            classicFrame(0xC9, 0x44, 0x24, [v, 0, 0, 0]),
+          ];
+        },
+        SET_BRIGHTNESS:  (high) => CMD.SET_BRIGHTNESS_CUSTOM(high ? 100 : 30),
+        VIBRATE_CUSTOM:  (param = 0x1E) => classicFrame(0xC0, 0x45, 0x22, [0x01, Math.max(1, Math.min(255, Number(param) || 0x1E)), 0, 0]),
+
+        // FlexBattery (2-frame commit sequence: write mode + immediate LOAD_FLEXBATTERY)
+        LOAD_FLEXBATTERY: () => classicFrame(0xC9, 0x00, 0x25),
+        SET_FLEXBATTERY:  (eco) => [
+          classicFrame(0xC9, 0x44, 0x25, [eco ? 0x01 : 0x00, 0, 0, 0]),
+          classicFrame(0xC9, 0x00, 0x25),
+        ],
+
+        // FlexPuff
+        LOAD_FLEXPUFF: () => classicFrame(0xD2, 0x05, 0x22, [0x03, 0, 0, 0]),
+        SET_FLEXPUFF:  (on) => classicFrame(0xD2, 0x45, 0x22, [0x03, on ? 0x01 : 0x00, 0, 0]),
+
+        // Pause Mode
+        LOAD_PAUSE: () => classicFrame(0xC9, 0x07, 0x24, [0x02, 0, 0, 0]),
+        SET_PAUSE:  (on) => [
+          classicFrame(0xC9, 0x47, 0x24, [0x02, on ? 0x01 : 0x00, 0, 0]),
+          classicFrame(0xC9, 0x07, 0x24, [0x02, 0, 0, 0]),
+        ],
+
+        // AutoStart
+        LOAD_AUTOSTART: () => classicFrame(0xC9, 0x07, 0x24, [0x01, 0, 0, 0]),
+        SET_AUTOSTART:  (on) => classicFrame(0xC9, 0x47, 0x24, [0x01, on ? 0x01 : 0x00, 0, 0]),
+
+        // Smart Gesture (write-only)
+        SET_GESTURE: (on) => classicFrame(0xC9, 0x47, 0x24, [0x04, on ? 0x01 : 0x00, 0, 0]),
+
+        // Lock / Unlock
+        LOAD_LOCK: () => classicFrame(0xC9, 0x00, 0x04),
+        SET_LOCK:  (locked) => [
+          classicFrame(0xC9, 0x44, 0x04, locked ? [0x02, 0xFF, 0, 0] : [0x00, 0x00, 0, 0]),
+          classicFrame(0xC9, 0x00, 0x04),
+          classicFrame(0xC0, 0x01, 0x00),
+        ],
+
+        // Find IQOS
+        START_VIBRATE: () => classicFrame(0xC0, 0x45, 0x22, [0x01, 0x1E, 0, 0]),
+        STOP_VIBRATE:  () => classicFrame(0xC0, 0x45, 0x22, [0x00, 0x1E, 0, 0]),
+
+        // Vibration alerts
+        LOAD_VIB:        () => classicFrame(0xC9, 0x00, 0x23),
+        LOAD_CHARGE_VIB: () => classicFrame(0xC9, 0x07, 0x04, [0x04, 0, 0, 0]),
+        SET_VIB_MAIN:    (s) => {
+          const hu = (s.heating ? 0x01 : 0) | (s.starting ? 0x10 : 0);
+          const et = (s.puffEnd ? 0x01 : 0) | (s.manual ? 0x10 : 0);
+          return classicFrame(0xC9, 0x44, 0x23, [0x10, 0x00, hu, et]);
+        },
+        SET_CHARGE_VIB: (enabled) => {
+          const marker = enabled ? 0x00 : 0x09;
+          const [slot4, slot5] = enabled ? [0x5B, 0x72] : [0x64, 0x4D];
+          const rec = (slot, idx) => classicFrame(0xC9, 0x4F, 0x04, [slot, idx, 0x00, 0xFF, 0xFF, 0xFF, marker, ...zeros(17)]);
+          return [
+            rec(slot4, 0x04),
+            rec(slot5, 0x05),
+            classicFrame(0xC9, 0x47, 0x04, [0x00, 0xFF, 0xFF, 0x00]),
+            classicFrame(0xC9, 0x07, 0x04, [0x04, 0, 0, 0]),
+            classicFrame(0xC9, 0x07, 0x04, [0x05, 0, 0, 0]),
+          ];
+        },
+      };
+
+      const MODEL_CAPS = {
+        'iluma-i-prime': { label: 'ILUMA i PRIME', holder: true,  caps: ['brightness','flexbattery','flexpuff','pausemode','autostart','smartgesture','lock','find','vibration','charge-vib'] },
+        'iluma-i':       { label: 'ILUMA i',       holder: true,  caps: ['brightness','flexbattery','flexpuff','pausemode','autostart','smartgesture','lock','find','vibration','charge-vib'] },
+        'iluma-i-one':   { label: 'ILUMA i ONE',   holder: false, caps: ['brightness','autostart','smartgesture','lock','find','vibration','flexpuff'] },
+        'iluma-prime':   { label: 'ILUMA PRIME',   holder: true,  caps: ['brightness','smartgesture','lock','find','vibration','charge-vib'] },
+        'iluma':         { label: 'ILUMA',         holder: true,  caps: ['brightness','smartgesture','lock','find','vibration','charge-vib'] },
+        'iluma-one':     { label: 'ILUMA ONE',     holder: false, caps: ['brightness','lock','find','vibration'] },
+      };
+
+      const THEMES = [
+        { id: 'neon-cat',       name: '氖猫電光', sub: '電光青 × 霓虹紫', c1: '#06b6d4', c2: '#8b5cf6' },
+        { id: 'aurora-mint',    name: '極光薄荷', sub: '冰川薄荷 × 蒼穹藍', c1: '#2dd4bf', c2: '#38bdf8' },
+        { id: 'molten-amber',   name: '熔金琥珀', sub: '暖金琥珀 × 熾焰紅', c1: '#f59e0b', c2: '#ef4444' },
+        { id: 'nebula-magenta', name: '星雲品紅', sub: '霓虹品紅 × 冰川青', c1: '#ec4899', c2: '#22d3ee' },
+        { id: 'minimal-white',  name: '極簡月白', sub: '純淨亮白 × 鈦銀灰', c1: '#e2e8f0', c2: '#0891b2' },
+      ];
+
+      const EDITIONS = [
+        { id: 'midnight', name: '午夜黑',   sub: 'Midnight Black',  c1: '#1e293b', c2: '#0f172a', wrap: 'rgba(255,255,255,0.08)' },
+        { id: 'breeze',   name: '清風藍',   sub: 'Breeze Blue',     c1: '#38bdf8', c2: '#0369a1', wrap: 'rgba(255,255,255,0.18)' },
+        { id: 'garnet',   name: '石榴紅',   sub: 'Garnet Red',      c1: '#be123c', c2: '#4c0519', wrap: 'rgba(255,255,255,0.12)' },
+        { id: 'aspen',    name: '白楊綠',   sub: 'Aspen Green',     c1: '#047857', c2: '#064e3b', wrap: 'rgba(255,255,255,0.12)' },
+        { id: 'purple',   name: '電光紫',   sub: 'Electric Purple', c1: '#7e22ce', c2: '#3b0764', wrap: 'rgba(232,121,249,0.22)' },
+        { id: 'minera',   name: '礦物金',   sub: 'Minera Limited',  c1: '#d97706', c2: '#78350f', wrap: 'rgba(254,243,199,0.24)' },
+      ];
+
+      const BUILTIN_PRESETS = [
+        {
+          id: 'builtin-perf', name: '⚡ 性能全開', builtin: true,
+          cfg: { brightness: 'high', flexbattery: 'performance', flexpuff: true, pausemode: true, autostart: true, gesture: true, vib: { heating: true, starting: true, puffEnd: true, manual: true, charge: true } }
+        },
+        {
+          id: 'builtin-eco', name: '🔋 省電靜音', builtin: true,
+          cfg: { brightness: 'low', flexbattery: 'eco', flexpuff: false, pausemode: false, autostart: false, gesture: false, vib: { heating: false, starting: true, puffEnd: false, manual: false, charge: false } }
+        },
+        {
+          id: 'builtin-stealth', name: '🌙 低調護眼', builtin: true,
+          cfg: { brightness: 'low', flexbattery: 'performance', flexpuff: true, pausemode: true, autostart: true, gesture: false, vib: { heating: false, starting: false, puffEnd: false, manual: false, charge: false } }
+        },
+      ];
+
+      function inferModel(productName = '', modelCode = '') {
+        const up = `${productName} ${modelCode}`.toUpperCase();
+        if (up.includes('ILUMA I PRIME') || up.includes('M0021')) return 'iluma-i-prime';
+        if (up.includes('ILUMA I ONE')   || up.includes('M0020') || up.includes('M0022')) return 'iluma-i-one';
+        if (up.includes('ILUMA I'))       return 'iluma-i';
+        if (up.includes('ILUMA PRIME')   || up.includes('M0002')) return 'iluma-prime';
+        if (up.includes('ILUMA ONE')     || up.includes('M0004')) return 'iluma-one';
+        if (up.includes('ILUMA')         || up.includes('M0001')) return 'iluma';
+        return null;
+      }
+
+      // =====================================================================
+      // 2. Persistent Local Storage
+      // =====================================================================
+      const STORE_KEY = 'iqos_usb_ctrl_v2';
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        return null;
+      }
+      const store = Object.assign({
+        theme: 'neon-cat',
+        edition: 'midnight',
+        currency: 'NT$',
+        packPrice: 180,
+        packSize: 20,
+        dailyGoal: 15,
+        customPresets: [],
+        devices: {}, // serial -> { serial, nickname, model, lastSticks, lastBat, lastSeen, daily: { 'YYYY-MM-DD': { base, max, manual } } }
+        activeSerial: 'default',
+      }, loadStore() || {});
+
+      function saveStore() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (_) {}
+      }
+
+      function todayKey(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function ensureDeviceRecord(serial) {
+        const key = serial || 'default';
+        if (!store.devices[key]) {
+          store.devices[key] = {
+            serial: key,
+            nickname: key === 'default' ? '預設裝置' : key,
+            model: state.model,
+            lastSticks: null,
+            lastBat: null,
+            lastSeen: new Date().toISOString(),
+            daily: {},
+          };
+        }
+        return store.devices[key];
+      }
+
+      // =====================================================================
+      // 3. App State
+      // =====================================================================
+      const state = {
+        device: null,
+        demo: false,
+        model: 'iluma-i-prime',
+        pending: null,
+        queue: Promise.resolve(),
+        pollTimer: null,
+        cooldown: { timer: null, endAt: 0, totalMs: 0 },
+        current: {
+          serial: null, modelCode: null, fwCharger: null, fwHolder: null,
+          battery: null, holderVolt: null, chargerVolt: null, temp: null,
+          stickRaw: null, errRaw: null, sticks: null, puffs: null,
+          usageQs: null, lastDur: null, daysUsed: null,
+          brightness: null, flexbattery: null, flexpuff: null, pausemode: null,
+          autostart: null, gesture: null, locked: null,
+          vib: { heating: false, starting: false, puffEnd: false, manual: false, charge: false },
+        },
+        mock: {
+          brightness: 'high', flexbattery: 'performance', flexpuff: true, pausemode: true,
+          autostart: true, gesture: true, locked: false,
+          vib: { heating: true, starting: true, puffEnd: true, manual: false, charge: true },
+          battery: 86, holderVolt: 4078, chargerVolt: 4092, temp: 27,
+          sticks: 428, puffs: 5912, usageQs: 185400, lastDur: 342, daysUsed: 46,
+          serial: 'DEMO-ILUMA-I-0001', modelCode: 'M0021',
+        },
+      };
+
+      // =====================================================================
+      // 4. Logging, Toast & Soft Chime
+      // =====================================================================
+      const logBox = document.getElementById('logBox');
+      const logLines = [];
+
+      function addLog(dir, text) {
+        const ts = new Date().toTimeString().slice(0, 8);
+        const line = `[${ts}] ${dir.padEnd(5)} ${text}`;
+        logLines.push(line);
+        if (logLines.length > 500) logLines.shift();
+        const div = document.createElement('div');
+        div.className = dir === 'TX' ? 'log-tx' : dir === 'RX' ? 'log-rx' : dir === 'ERR' ? 'log-err' : 'log-info';
+        div.textContent = line;
+        logBox.appendChild(div);
+        if (logBox.childNodes.length > 500) logBox.removeChild(logBox.firstChild);
+        logBox.scrollTop = logBox.scrollHeight;
+      }
+
+      function toast(msg, type = 'info') {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        document.getElementById('toastWrap').appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s';
+          setTimeout(() => el.remove(), 220);
+        }, 3000);
+      }
+
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+          g.gain.setValueAtTime(0.12, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + 0.46);
+        } catch (_) {}
+      }
+
+      const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+      // =====================================================================
+      // 5. WebHID Low-Level I/O + Demo Simulator
+      // =====================================================================
+      function onInputReport(event) {
+        if (event.reportId !== HID_REPORT_ID) return;
+        const raw = new Uint8Array(event.data.buffer, event.data.byteOffset, event.data.byteLength);
+        const len = raw[0];
+        const validSlice = raw.slice(0, Math.min(raw.length, Math.max(len + 1, 9)));
+
+        const p = state.pending;
+        if (p) {
+          let matched = false;
+          if (p.extMatch) {
+            matched = raw[2] === p.extMatch[0] && raw[3] === p.extMatch[1];
+          } else {
+            const rHdr = raw[2], rId = raw[3];
+            const isResp = (rHdr & 0x80) !== 0;
+            const lowMatch = (rHdr & 3) === p.reqLow;
+            const idMatch = rId === p.reqId;
+            const subMatch = p.reqSubId == null || raw[4] === p.reqSubId;
+            matched = isResp && lowMatch && idMatch && subMatch;
+          }
+          if (matched) {
+            state.pending = null;
+            clearTimeout(p.timer);
+            addLog('RX', `(${len}B) ${toHex(validSlice)}`);
+            p.resolve(raw);
+            return;
+          }
+        }
+        if (len > 0 && len <= 62) {
+          addLog('ASYNC', `(${len}B) ${toHex(validSlice)}`);
+        }
+      }
+
+      function sendReal(frame, timeoutMs = 550) {
+        return new Promise((resolve) => {
+          if (!state.device || !state.device.opened) { resolve(null); return; }
+          const report = new Uint8Array(HID_REPORT_LEN);
+          report[0] = frame.length;
+          report.set(frame, 1);
+
+          const reqHdr = frame[1];
+          const reqId = frame[2];
+          let extMatch = null;
+          if (reqHdr === 0x10) {
+            if (frame[0] === 0xC0) extMatch = [0x80, 0x02];
+            else if (frame[0] === 0xC9) extMatch = [0x90, 0x22];
+          }
+          const hasSubId = !extMatch && (
+            (reqId === 0x24 && (reqHdr & 3) === 3 && frame.length >= 4) ||
+            (reqId === 0x22 && (reqHdr & 3) === 1 && frame[0] === 0xD2 && frame.length >= 4)
+          );
+          const reqSubId = hasSubId ? frame[3] : null;
+
+          addLog('TX', `(${frame.length}B) ${toHex(frame)}`);
+          const timer = setTimeout(() => {
+            if (state.pending && state.pending.resolve === resolve) {
+              state.pending = null;
+              addLog('INFO', `等待回應逾時 (id=0x${reqId.toString(16).padStart(2,'0')})`);
+              resolve(null);
+            }
+          }, timeoutMs);
+
+          state.pending = { resolve, timer, reqLow: reqHdr & 3, reqId, reqSubId, extMatch };
+          state.device.sendReport(HID_REPORT_ID, report).catch((err) => {
+            clearTimeout(timer);
+            if (state.pending && state.pending.resolve === resolve) state.pending = null;
+            addLog('ERR', `sendReport 失敗: ${err.message}`);
+            resolve(null);
+          });
+        });
+      }
+
+      async function sendDemo(frame) {
+        addLog('TX', `[DEMO] (${frame.length}B) ${toHex(frame)}`);
+        await sleep(25);
+        const [addr, hdr, id, p0, p1, p2, p3] = frame;
+        const m = state.mock;
+        let resp = null;
+        const makeResp = (rAddr, rHdr, rId, payload = []) => {
+          const b = [rHdr, rId, ...payload];
+          const f = [rAddr, ...b, crc8(b)];
+          const out = new Uint8Array(HID_REPORT_LEN);
+          out[0] = f.length; out.set(f, 1);
+          return out;
+        };
+
+        if (hdr === 0x10 && addr === 0xC0) {
+          resp = makeResp(0xC0, 0x80, 0x02, [m.daysUsed & 0xFF, (m.daysUsed >> 8) & 0xFF, 0, 0]);
+        } else if (hdr === 0x10 && addr === 0xC9) {
+          const blk1 = [0,0,0,0, m.puffs & 0xFF, (m.puffs >> 8) & 0xFF, 0, 0x8E];
+          const blk2 = [0,0,0,0, m.daysUsed & 0xFF, (m.daysUsed >> 8) & 0xFF, 0, 0x17];
+          const out = new Uint8Array(HID_REPORT_LEN);
+          const f = [0x08, 0x90, 0x22, 0x02, 0x02, ...blk1, ...blk2, 0x00];
+          out[0] = f.length; out.set(f, 1);
+          resp = out;
+        } else if (hdr & 0x40) {
+          if (addr === 0xC0 && id === 0x23) { m.brightnessVal = p0 ?? 0x64; m.brightness = (p0 === 0x64 ? 'high' : 'low'); }
+          else if (addr === 0xC9 && id === 0x25) m.flexbattery = (p0 === 0x01 ? 'eco' : 'performance');
+          else if (addr === 0xD2 && id === 0x22 && p0 === 0x03) m.flexpuff = (p1 === 0x01);
+          else if (addr === 0xC9 && id === 0x24 && p0 === 0x02) m.pausemode = (p1 === 0x01);
+          else if (addr === 0xC9 && id === 0x24 && p0 === 0x01) m.autostart = (p1 === 0x01);
+          else if (addr === 0xC9 && id === 0x24 && p0 === 0x04) m.gesture = (p1 === 0x01);
+          else if (addr === 0xC9 && id === 0x04 && hdr === 0x44) m.locked = (p0 === 0x02);
+          else if (addr === 0xC9 && id === 0x23 && hdr === 0x44) {
+            m.vib.heating = (p2 & 0x01) !== 0; m.vib.starting = (p2 & 0x10) !== 0;
+            m.vib.puffEnd = (p3 & 0x01) !== 0; m.vib.manual = (p3 & 0x10) !== 0;
+          } else if (addr === 0xC9 && id === 0x04 && hdr === 0x4F) {
+            m.vib.charge = (frame[9] === 0x00);
+          }
+          resp = makeResp(addr === 0xC0 ? 0xC0 : addr === 0xD2 ? 0x90 : 0x08, (hdr & 0x3F) | 0x80, id, [p0 ?? 0, p1 ?? 0, p2 ?? 0, p3 ?? 0]);
+        } else {
+          if (addr === 0xC0 && hdr === 0x02 && id === 0x23) resp = makeResp(0xC0, 0x86, 0x23, [m.brightnessVal ?? (m.brightness === 'high' ? 0x64 : 0x1E), 0, 0, 0]);
+          else if (addr === 0xC9 && hdr === 0x00 && id === 0x25) resp = makeResp(0x08, 0x84, 0x25, [m.flexbattery === 'eco' ? 1 : 0, 0, 0, 0]);
+          else if (addr === 0xD2 && hdr === 0x05 && id === 0x22) resp = makeResp(0x90, 0x85, 0x22, [0x03, m.flexpuff ? 1 : 0, 0, 0]);
+          else if (addr === 0xC9 && hdr === 0x07 && id === 0x24 && p0 === 0x02) resp = makeResp(0x08, 0x87, 0x24, [0x02, m.pausemode ? 1 : 0, 0, 0]);
+          else if (addr === 0xC9 && hdr === 0x07 && id === 0x24 && p0 === 0x01) resp = makeResp(0x08, 0x87, 0x24, [0x01, m.autostart ? 1 : 0, 0, 0]);
+          else if (addr === 0xC9 && hdr === 0x00 && id === 0x23) {
+            const hu = (m.vib.heating ? 1 : 0) | (m.vib.starting ? 0x10 : 0);
+            const et = (m.vib.puffEnd ? 1 : 0) | (m.vib.manual ? 0x10 : 0);
+            resp = makeResp(0x08, 0x84, 0x23, [0x10, 0x00, hu, et]);
+          } else if (addr === 0xC9 && hdr === 0x07 && id === 0x04 && p0 === 0x04) {
+            resp = makeResp(0x08, 0x8B, 0x04, [0x04, 0, 0, 0, 0, m.vib.charge ? 0x00 : 0x09, ...zeros(8)]);
+          } else if (addr === 0xC9 && hdr === 0x00 && id === 0x04) resp = makeResp(0x08, 0x84, 0x04, [m.locked ? 0x02 : 0x00, m.locked ? 0xFF : 0x00, 0, 0]);
+          else if (addr === 0xC0 && hdr === 0x00 && id === 0x24) resp = makeResp(0xC0, 0x84, 0x24, [m.battery & 0xFF, 0, 0, 0]);
+          else if (addr === 0xC9 && hdr === 0x03 && id === 0x20) resp = makeResp(0x08, 0x87, 0x20, [m.holderVolt & 0xFF, (m.holderVolt >> 8) & 0xFF, 0, 0]);
+          else if (addr === 0xC0 && hdr === 0x00 && id === 0x21) resp = makeResp(0xC0, 0x88, 0x21, [m.temp & 0xFF, m.chargerVolt & 0xFF, (m.chargerVolt >> 8) & 0xFF, ...zeros(11)]);
+          else if (addr === 0xC0 && hdr === 0x01 && id === 0x20) resp = makeResp(0xC0, 0x85, 0x20, [0x01, 0, 0, 0]);
+          else if (addr === 0xC0 && hdr === 0x02 && id === 0x20) resp = makeResp(0xC0, 0x86, 0x20, [0, 0, 0, 0]);
+          else if (addr === 0xC9 && hdr === 0x02 && id === 0x21) {
+            const pay = zeros(24);
+            pay[0] = m.sticks & 0xFF; pay[1] = (m.sticks >> 8) & 0xFF;
+            pay[6] = m.usageQs & 0xFF; pay[7] = (m.usageQs >> 8) & 0xFF;
+            pay[8] = (m.usageQs >> 16) & 0xFF; pay[9] = (m.usageQs >> 24) & 0xFF;
+            pay[10] = m.puffs & 0xFF; pay[11] = (m.puffs >> 8) & 0xFF;
+            resp = makeResp(0x08, 0x8E, 0x21, pay);
+          } else if (addr === 0xC9 && hdr === 0x01 && id === 0x21) {
+            const pay = zeros(24);
+            pay[13] = m.lastDur & 0xFF; pay[14] = (m.lastDur >> 8) & 0xFF;
+            resp = makeResp(0x08, 0x8D, 0x21, pay);
+          } else if ((addr === 0xC0 || addr === 0xC9 || addr === 0xD2) && hdr === 0x00 && id === 0x03) {
+            const s = addr === 0xC0 ? m.serial : addr === 0xC9 ? 'DEMO-ILUMA-H-0001' : 'ENG-SMARTCORE-7A';
+            const bytes = Array.from(s).map(c => c.charCodeAt(0)).slice(0, 24);
+            while (bytes.length < 24) bytes.push(0);
+            resp = makeResp(addr === 0xC0 ? 0xC0 : addr === 0xD2 ? 0x90 : 0x08, 0x8C, 0x03, bytes);
+          } else if (addr === 0xC9 && hdr === 0x00 && id === 0x22) {
+            const bytes = Array.from(m.modelCode).map(c => c.charCodeAt(0)).slice(0, 14);
+            while (bytes.length < 14) bytes.push(0);
+            resp = makeResp(0x08, 0x88, 0x22, bytes);
+          } else if ((addr === 0xC0 || addr === 0xC9 || addr === 0xD2) && hdr === 0x00 && id === 0x00) {
+            const pay = addr === 0xC0 ? [0, 0, 7, 1, 24, 25, ...zeros(8)]
+                      : addr === 0xC9 ? [0, 0, 7, 2, 18, 25, ...zeros(8)]
+                      : [0, 0, 7, 0, 9, 25, ...zeros(8)];
+            resp = makeResp(addr === 0xC0 ? 0xC0 : addr === 0xD2 ? 0x90 : 0x08, 0x88, 0x00, pay);
+          }
+        }
+        if (resp) addLog('RX', `[DEMO] (${resp[0]}B) ${toHex(resp.slice(0, resp[0] + 1))}`);
+        return resp;
+      }
+
+      function sendCmd(frame, timeoutMs = 550) {
+        state.queue = state.queue.then(() => state.demo ? sendDemo(frame) : sendReal(frame, timeoutMs));
+        return state.queue;
+      }
+
+      async function sendSeq(frames, delayMs = 90) {
+        let last = null;
+        for (let i = 0; i < frames.length; i++) {
+          last = await sendCmd(frames[i], 450);
+          if (i < frames.length - 1) await sleep(delayMs);
+        }
+        return last;
+      }
+
+      // =====================================================================
+      // 6. Response Parsers & Health Analysis
+      // =====================================================================
+      const u16 = (r, off = 0) => (r && r.length > 4 + off + 1) ? (r[4 + off] | (r[4 + off + 1] << 8)) : null;
+
+      function readAscii(r) {
+        if (!r || r.length < 5) return null;
+        const n = CLASSIC_PAYLOAD_LEN[(r[2] >> 2) & 3] || Math.max(0, r[0] - 4);
+        let s = '';
+        for (let i = 0; i < n && (4 + i) < r.length; i++) {
+          const c = r[4 + i];
+          if (c === 0) break;
+          if (c >= 32 && c <= 126) s += String.fromCharCode(c);
+        }
+        return s.trim() || null;
+      }
+
+      function parseFw(r) { return (r && r.length >= 10) ? `v${r[6]}.${r[7]}.${r[8]}.${r[9]}` : null; }
+
+      function parseBoolSub(r, subId) {
+        if (!r || r.length < 6 || r[4] !== subId) return null;
+        return r[5] === 0x01 ? true : r[5] === 0x00 ? false : null;
+      }
+
+      function evaluateBatteryHealth() {
+        const c = state.current;
+        const v = c.holderVolt || c.chargerVolt;
+        const pct = c.battery;
+        const barEl = document.getElementById('hVoltBar');
+        const vPctEl = document.getElementById('hVoltPct');
+        const titleEl = document.getElementById('healthTitle');
+        const descEl = document.getElementById('healthDesc');
+        const mGrade = document.getElementById('mHealthGrade');
+
+        document.getElementById('hHolderVolt').textContent = c.holderVolt != null ? `${c.holderVolt} mV` : '-- mV';
+        document.getElementById('hChargerVolt').textContent = c.chargerVolt != null ? `${c.chargerVolt} mV` : '-- mV';
+
+        if (v == null) {
+          barEl.style.width = '0%'; vPctEl.textContent = '--';
+          titleEl.textContent = '未讀取'; titleEl.style.color = 'var(--text-muted)';
+          mGrade.textContent = '--';
+          return;
+        }
+
+        const norm = Math.max(0, Math.min(100, Math.round(((v - 3300) / (4200 - 3300)) * 100)));
+        barEl.style.width = `${norm}%`;
+        vPctEl.textContent = `${v} mV（電壓水位約 ${norm}%）`;
+
+        const issues = [];
+        if (v > 4320) issues.push('電壓偏高（可能正在快充或感測異常）');
+        if (v < 3250) issues.push('電芯過放偏低，建議儘快充電');
+        if (pct != null && pct >= 85 && v < 3800) issues.push('高電量但電壓偏低，疑似有「虛電」現象');
+        if (pct != null && pct <= 20 && v > 4000) issues.push('電量計與電壓落差大，建議充放循環校準');
+        if (c.temp != null && c.temp >= 48) issues.push(`主機溫度偏高 (${c.temp}°)`);
+        if (c.errRaw != null && c.errRaw !== 0) issues.push(`存在硬體錯誤碼 0x${c.errRaw.toString(16).toUpperCase()}`);
+
+        if (issues.length > 0) {
+          titleEl.textContent = '⚠️ 注意異常';
+          titleEl.style.color = 'var(--warning)';
+          descEl.textContent = issues.join('；') + '。';
+          mGrade.textContent = '需留意';
+          mGrade.style.color = 'var(--warning)';
+        } else if (c.sticks != null && c.sticks > 4000) {
+          titleEl.textContent = '🟢 良好（高循環）';
+          titleEl.style.color = 'var(--accent)';
+          descEl.textContent = `電芯電壓 ${v} mV 與回報電量 ${pct ?? '--'}% 吻合；累計 ${c.sticks} 根屬高使用量，電芯表現仍穩定。`;
+          mGrade.textContent = '良好';
+          mGrade.style.color = 'var(--accent)';
+        } else {
+          titleEl.textContent = '✅ 優秀健康';
+          titleEl.style.color = 'var(--success)';
+          descEl.textContent = `電芯電壓 ${v} mV 與電量 ${pct ?? '--'}% 一致，無明顯虛電或壓降異常。`;
+          mGrade.textContent = '優秀';
+          mGrade.style.color = 'var(--success)';
+        }
+      }
+
+      // =====================================================================
+      // 7. Daily Consumption, Spend & 7-Day Rhythm
+      // =====================================================================
+      function recordSticksSample(sticks) {
+        if (sticks == null) return;
+        const dev = ensureDeviceRecord(store.activeSerial);
+        const tk = todayKey(0);
+        if (!dev.daily[tk]) {
+          // Initialize today's baseline from previous known sticks if available
+          const base = (dev.lastSticks != null && dev.lastSticks <= sticks) ? dev.lastSticks : sticks;
+          dev.daily[tk] = { base, max: sticks, manual: 0 };
+        } else {
+          if (sticks < dev.daily[tk].base) dev.daily[tk].base = sticks;
+          if (sticks > dev.daily[tk].max) dev.daily[tk].max = sticks;
+        }
+        dev.lastSticks = sticks;
+        dev.lastSeen = new Date().toISOString();
+        saveStore();
+      }
+
+      function getDayCount(dev, key) {
+        const d = dev.daily[key];
+        if (!d) return 0;
+        return Math.max(0, (d.max - d.base) + (d.manual || 0));
+      }
+
+      function renderSpendAndChart() {
+        const dev = ensureDeviceRecord(store.activeSerial);
+        const ccy = store.currency;
+        const packPrice = Math.max(1, Number(store.packPrice) || 180);
+        const packSize = Math.max(1, Number(store.packSize) || 20);
+        const goal = Math.max(1, Number(store.dailyGoal) || 15);
+        const perStick = packPrice / packSize;
+
+        const tk = todayKey(0);
+        const todaySticks = getDayCount(dev, tk);
+        const todayCost = todaySticks * perStick;
+
+        // Month total
+        const ym = tk.slice(0, 7);
+        let monthSticks = 0;
+        for (const k of Object.keys(dev.daily)) {
+          if (k.startsWith(ym)) monthSticks += getDayCount(dev, k);
+        }
+        const monthCost = monthSticks * perStick;
+
+        const fmtMoney = (n, dec = 0) => `${ccy} ${n.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
+
+        document.getElementById('mTodaySticks').textContent = `${todaySticks} 根`;
+        document.getElementById('mTodaySpend').textContent = fmtMoney(todayCost, 0);
+        document.getElementById('mTodayGoal').textContent = `${todaySticks}/${goal}`;
+
+        document.getElementById('spTodaySticks').textContent = `${todaySticks} 根 (${(todaySticks / packSize).toFixed(2)} 包)`;
+        document.getElementById('spTodayCost').textContent = fmtMoney(todayCost, 1);
+        document.getElementById('spMonthSticks').textContent = `${monthSticks} 根 (${(monthSticks / packSize).toFixed(2)} 包)`;
+        document.getElementById('spMonthCost').textContent = fmtMoney(monthCost, 0);
+
+        const c = state.current;
+        document.getElementById('spLifeCost').textContent = c.sticks != null ? fmtMoney(c.sticks * perStick, 0) : '--';
+        document.getElementById('spAvgPuffs').textContent = (c.sticks && c.puffs) ? `${(c.puffs / c.sticks).toFixed(1)} 口/根` : '--';
+        document.getElementById('spCostPerPuff').textContent = (c.sticks && c.puffs) ? fmtMoney((c.sticks * perStick) / c.puffs, 2) : '--';
+        document.getElementById('spLastDur').textContent = c.lastDur != null ? `${Math.floor(c.lastDur / 60)} 分 ${c.lastDur % 60} 秒` : '--';
+        if (c.usageQs != null && c.usageQs > 0) {
+          const totalMin = Math.round(c.usageQs / 4 / 60);
+          document.getElementById('spUsageTime').textContent = `${Math.floor(totalMin / 60)} 小時 ${totalMin % 60} 分`;
+        } else {
+          document.getElementById('spUsageTime').textContent = '--';
+        }
+
+        document.getElementById('goalBadge').textContent = `目標 ${goal} 根/日`;
+
+        // 7-day bar chart
+        const wrap = document.getElementById('chart7Day');
+        wrap.innerHTML = '';
+        const days = [];
+        const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+        let maxVal = goal;
+        for (let off = -6; off <= 0; off++) {
+          const key = todayKey(off);
+          const count = getDayCount(dev, key);
+          if (count > maxVal) maxVal = count;
+          const dObj = new Date(); dObj.setDate(dObj.getDate() + off);
+          days.push({ key, count, lbl: off === 0 ? '今日' : `週${weekNames[dObj.getDay()]}`, isToday: off === 0 });
+        }
+        days.forEach(d => {
+          const col = document.createElement('div');
+          col.className = 'chart-col';
+          const hPct = Math.round((d.count / Math.max(1, maxVal)) * 100);
+          col.innerHTML = `
+            <div class="chart-val">${d.count}</div>
+            <div class="chart-bar-bg"><div class="chart-bar ${d.count > goal ? 'over' : ''}" style="height:${hPct}%;"></div></div>
+            <div class="chart-lbl ${d.isToday ? 'today' : ''}">${d.lbl}</div>
+          `;
+          wrap.appendChild(col);
+        });
+      }
+
+      // =====================================================================
+      // 8. Cooldown Lock Timer
+      // =====================================================================
+      function stopCooldownTimer() {
+        if (state.cooldown.timer) { clearInterval(state.cooldown.timer); state.cooldown.timer = null; }
+        document.getElementById('cooldownActiveWrap').style.display = 'none';
+      }
+
+      async function startCooldownLock(minutes) {
+        if (!isConnected()) return;
+        const mins = Math.max(1, Math.min(720, Number(minutes) || 15));
+        await sendSeq(CMD.SET_LOCK(true));
+        state.current.locked = true;
+        setStateTag('stLock', `冷卻鎖 ${mins}分`, 'warn');
+        setSegActive('btnLock', 'btnUnlock', true, 'active-danger', 'active-success');
+
+        stopCooldownTimer();
+        state.cooldown.totalMs = mins * 60 * 1000;
+        state.cooldown.endAt = Date.now() + state.cooldown.totalMs;
+        document.getElementById('cooldownActiveWrap').style.display = 'block';
+
+        const tick = async () => {
+          const rem = state.cooldown.endAt - Date.now();
+          if (rem <= 0) {
+            stopCooldownTimer();
+            playChime();
+            toast('⏱️ 冷卻鎖倒數結束，正在自動解鎖 IQOS...', 'ok');
+            if (isConnected()) {
+              await sendSeq(CMD.SET_LOCK(false));
+              state.current.locked = false;
+              setStateTag('stLock', '已自動解鎖', 'on');
+              setSegActive('btnLock', 'btnUnlock', false, 'active-danger', 'active-success');
+            }
+            return;
+          }
+          const totalSec = Math.ceil(rem / 1000);
+          const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+          const ss = String(totalSec % 60).padStart(2, '0');
+          document.getElementById('cooldownCountdown').textContent = `${mm}:${ss}`;
+          document.getElementById('cooldownBar').style.width = `${Math.max(0, (rem / state.cooldown.totalMs) * 100)}%`;
+        };
+        tick();
+        state.cooldown.timer = setInterval(tick, 1000);
+        toast(`已啟動 ${mins} 分鐘倒數冷卻鎖（請保持分頁開啟與 USB 連線以自動解鎖）`, 'warn');
+      }
+
+      // =====================================================================
+      // 9. Presets & Config Backup/Restore
+      // =====================================================================
+      function renderPresets() {
+        const wrap = document.getElementById('presetsWrap');
+        wrap.innerHTML = '';
+        const all = [...BUILTIN_PRESETS, ...(store.customPresets || [])];
+        all.forEach(p => {
+          const chip = document.createElement('div');
+          chip.className = 'preset-chip';
+          const btn = document.createElement('button');
+          btn.className = 'ctrl btn-xs';
+          btn.style.border = 'none'; btn.style.background = 'transparent'; btn.style.padding = '2px 4px';
+          btn.textContent = p.name;
+          btn.disabled = !isConnected();
+          btn.onclick = () => applyPreset(p);
+          chip.appendChild(btn);
+          if (!p.builtin) {
+            const del = document.createElement('span');
+            del.className = 'del-x';
+            del.textContent = '×';
+            del.title = '刪除此自訂預設檔';
+            del.onclick = () => {
+              store.customPresets = store.customPresets.filter(x => x.id !== p.id);
+              saveStore();
+              renderPresets();
+              toast(`已刪除預設檔「${p.name}」`, 'info');
+            };
+            chip.appendChild(del);
+          }
+          wrap.appendChild(chip);
+        });
+      }
+
+      async function applyPreset(preset) {
+        if (!isConnected()) return;
+        const c = preset.cfg;
+        await runAction(`套用預設檔「${preset.name}」`, async () => {
+          const caps = MODEL_CAPS[state.model]?.caps || [];
+          const allOk = document.getElementById('chkUnlockAll').checked;
+          const can = (k) => allOk || caps.includes(k);
+
+          if (c.brightness && can('brightness')) await sendSeq(CMD.SET_BRIGHTNESS(c.brightness === 'high'));
+          if (c.flexbattery && can('flexbattery')) { await sendSeq(CMD.SET_FLEXBATTERY(c.flexbattery === 'eco')); await sleep(80); }
+          if (c.flexpuff != null && can('flexpuff')) { await sendCmd(CMD.SET_FLEXPUFF(!!c.flexpuff)); await sleep(80); }
+          if (c.pausemode != null && can('pausemode')) { await sendSeq(CMD.SET_PAUSE(!!c.pausemode)); await sleep(80); }
+          if (c.autostart != null && can('autostart')) { await sendCmd(CMD.SET_AUTOSTART(!!c.autostart)); await sleep(80); }
+          if (c.gesture != null && can('smartgesture')) {
+            await sendCmd(CMD.SET_GESTURE(!!c.gesture));
+            setStateTag('stGesture', c.gesture ? '已送出 ON' : '已送出 OFF', c.gesture ? 'on' : 'off');
+            setSegActive('btnGestOn', 'btnGestOff', !!c.gesture);
+            await sleep(80);
+          }
+          if (c.vib && can('vibration')) {
+            const cmds = [CMD.SET_VIB_MAIN(c.vib)];
+            const isHolder = MODEL_CAPS[state.model]?.holder;
+            const anyCore = c.vib.heating || c.vib.starting || c.vib.puffEnd || c.vib.manual;
+            if (isHolder && (c.vib.charge || anyCore)) cmds.push(...CMD.SET_CHARGE_VIB(!!c.vib.charge));
+            await sendSeq(cmds, 90);
+          }
+          await sleep(160);
+          await readAllSettings();
+        });
+      }
+
+      // =====================================================================
+      // 10. Multi-Device Manager & Appearance Studio
+      // =====================================================================
+      function applyTheme(id) {
+        const t = THEMES.find(x => x.id === id) || THEMES[0];
+        store.theme = t.id;
+        document.documentElement.setAttribute('data-theme', t.id);
+        saveStore();
+        renderAppearanceStudio();
+      }
+
+      function applyEdition(id) {
+        const e = EDITIONS.find(x => x.id === id) || EDITIONS[0];
+        store.edition = e.id;
+        document.getElementById('gradStop1').setAttribute('stop-color', e.c1);
+        document.getElementById('gradStop2').setAttribute('stop-color', e.c2);
+        document.getElementById('wrapAccent').setAttribute('fill', e.wrap);
+        document.getElementById('heroEditionTag').textContent = `${e.name} · ${e.sub}`;
+        saveStore();
+        renderAppearanceStudio();
+      }
+
+      function renderAppearanceStudio() {
+        const tg = document.getElementById('themeGrid');
+        tg.innerHTML = '';
+        THEMES.forEach(t => {
+          const card = document.createElement('div');
+          card.className = `swatch-card ${store.theme === t.id ? 'active' : ''}`;
+          card.innerHTML = `<div class="swatch-dot" style="background:linear-gradient(135deg,${t.c1},${t.c2});"></div><div><div class="swatch-name">${t.name}</div><div class="swatch-sub">${t.sub}</div></div>`;
+          card.onclick = () => applyTheme(t.id);
+          tg.appendChild(card);
+        });
+
+        const eg = document.getElementById('editionGrid');
+        eg.innerHTML = '';
+        EDITIONS.forEach(e => {
+          const card = document.createElement('div');
+          card.className = `swatch-card ${store.edition === e.id ? 'active' : ''}`;
+          card.innerHTML = `<div class="swatch-dot" style="background:linear-gradient(135deg,${e.c1},${e.c2});"></div><div><div class="swatch-name">${e.name}</div><div class="swatch-sub">${e.sub}</div></div>`;
+          card.onclick = () => applyEdition(e.id);
+          eg.appendChild(card);
+        });
+      }
+
+      function renderDeviceList() {
+        const wrap = document.getElementById('deviceListWrap');
+        wrap.innerHTML = '';
+        const list = Object.values(store.devices);
+        if (list.length === 0) {
+          wrap.innerHTML = '<div style="font-size:13px; color:var(--text-muted);">尚未儲存任何裝置。連接 IQOS 後會依序號自動建檔。</div>';
+          return;
+        }
+        list.forEach(d => {
+          const isCur = d.serial === store.activeSerial;
+          const el = document.createElement('div');
+          el.className = `dev-item ${isCur ? 'current' : ''}`;
+          const lbl = MODEL_CAPS[d.model]?.label || d.model || 'IQOS';
+          el.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong>${d.nickname || d.serial}</strong>
+              ${isCur ? '<span class="badge ok">目前檢視</span>' : ''}
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); font-family:var(--font-mono);">序號：${d.serial}</div>
+            <div style="font-size:12px; color:var(--text-muted);">機型：${lbl} · 累計：${d.lastSticks ?? '--'} 根 · 電量：${d.lastBat ?? '--'}%</div>
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <button class="btn-xs" data-act="sel">切換統計</button>
+              ${d.serial !== 'default' ? '<button class="btn-xs btn-danger" data-act="del">移除</button>' : ''}
+            </div>
+          `;
+          el.querySelector('[data-act="sel"]').onclick = () => {
+            store.activeSerial = d.serial;
+            if (d.model && MODEL_CAPS[d.model]) state.model = d.model;
+            saveStore();
+            applyModelCapabilities();
+            renderSpendAndChart();
+            renderDeviceList();
+            toast(`已切換檢視裝置：${d.nickname}`, 'info');
+          };
+          const delBtn = el.querySelector('[data-act="del"]');
+          if (delBtn) {
+            delBtn.onclick = () => {
+              delete store.devices[d.serial];
+              if (store.activeSerial === d.serial) store.activeSerial = 'default';
+              saveStore();
+              renderDeviceList();
+              renderSpendAndChart();
+            };
+          }
+          wrap.appendChild(el);
+        });
+      }
+
+      function updateHeroSvg() {
+        const isHolder = MODEL_CAPS[state.model]?.holder !== false;
+        document.getElementById('svgHolder').style.display = isHolder ? '' : 'none';
+        document.getElementById('svgScreen').style.display = isHolder ? '' : 'none';
+        document.getElementById('svgLed').style.display = isHolder ? '' : 'none';
+        const dev = store.devices[store.activeSerial];
+        const title = dev?.nickname && dev.nickname !== '預設裝置' ? dev.nickname : (MODEL_CAPS[state.model]?.label || 'IQOS');
+        document.getElementById('heroDeviceName').textContent = title;
+        const pct = Math.max(0, Math.min(100, state.current.battery ?? 0));
+        const h = Math.round((pct / 100) * 52);
+        const fill = document.getElementById('svgBatFill');
+        fill.setAttribute('y', String(86 - h));
+        fill.setAttribute('height', String(h));
+      }
+
+      // =====================================================================
+      // 11. Read All State & Update UI
+      // =====================================================================
+      function isConnected() { return state.demo || (state.device && state.device.opened); }
+
+      function setControlsEnabled(enabled) {
+        document.querySelectorAll('.ctrl, .ctrl-chk').forEach(el => { el.disabled = !enabled; });
+        document.getElementById('btnRefresh').disabled = !enabled;
+        document.getElementById('btnRefreshHealth').disabled = !enabled;
+      }
+
+      function updateConnUI() {
+        const live = isConnected();
+        const dot = document.getElementById('connDot');
+        const txt = document.getElementById('connText');
+        const badge = document.getElementById('connBadge');
+
+        if (state.demo) {
+          dot.className = 'dot demo'; txt.textContent = '模擬展示中'; badge.className = 'badge warn';
+          document.getElementById('btnDisconnect').style.display = 'inline-flex';
+          document.getElementById('btnConnect').textContent = '🔌 連接實體 USB';
+          document.getElementById('deviceSubtitle').textContent = '模擬裝置：IQOS ILUMA i PRIME (Demo Mode · 不影響實體裝置)';
+        } else if (live) {
+          dot.className = 'dot live'; txt.textContent = 'USB 已連線'; badge.className = 'badge ok';
+          document.getElementById('btnDisconnect').style.display = 'inline-flex';
+          document.getElementById('btnConnect').textContent = '🔌 更換裝置';
+          const vid = state.device.vendorId.toString(16).padStart(4, '0').toUpperCase();
+          const pid = state.device.productId.toString(16).padStart(4, '0').toUpperCase();
+          document.getElementById('deviceSubtitle').textContent = `${state.device.productName || 'IQOS Device'} · VID 0x${vid} / PID 0x${pid}`;
+        } else {
+          dot.className = 'dot'; txt.textContent = '未連線'; badge.className = 'badge';
+          document.getElementById('btnDisconnect').style.display = 'none';
+          document.getElementById('btnConnect').textContent = '🔌 連接 IQOS (USB)';
+          document.getElementById('deviceSubtitle').textContent = 'WebHID · VID 0x2759 · Report 0x3F · 純本機單頁工具（免帳號、零連網）';
+        }
+        setControlsEnabled(live);
+        applyModelCapabilities();
+        renderPresets();
+      }
+
+      function setStateTag(id, text, cls = '') {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        el.className = `state-tag ${cls}`.trim();
+      }
+
+      function setSegActive(idA, idB, val, clsA = 'active', clsB = 'active') {
+        const a = document.getElementById(idA), b = document.getElementById(idB);
+        a.classList.remove('active', 'active-danger', 'active-success');
+        b.classList.remove('active', 'active-danger', 'active-success');
+        if (val === true) a.classList.add(clsA);
+        else if (val === false) b.classList.add(clsB);
+      }
+
+      function applyModelCapabilities() {
+        const unlockAll = document.getElementById('chkUnlockAll').checked;
+        const cfg = MODEL_CAPS[state.model] || MODEL_CAPS['iluma-i-prime'];
+        document.querySelectorAll('.pill[data-model]').forEach(p => p.classList.toggle('active', p.dataset.model === state.model));
+        document.querySelectorAll('.card[data-cap]').forEach(card => {
+          const supported = cfg.caps.includes(card.dataset.cap);
+          card.classList.toggle('unsupported', !supported && !unlockAll);
+          card.style.display = (supported || unlockAll) ? '' : 'none';
+        });
+        document.getElementById('vibChargeRow').style.opacity = (cfg.caps.includes('charge-vib') || unlockAll) ? '1' : '0.45';
+        updateHeroSvg();
+      }
+
+      async function readTelemetry() {
+        if (!isConnected()) return;
+        const c = state.current;
+
+        const rBat = await sendCmd(CMD.BATTERY());
+        c.battery = u16(rBat, 0);
+        document.getElementById('mBattery').textContent = c.battery != null ? `${c.battery}%` : '--';
+        document.getElementById('mBatStatus').textContent = c.battery != null ? (c.battery >= 80 ? '充沛' : c.battery <= 20 ? '低電' : '正常') : '--';
+
+        const rVoltH = await sendCmd(CMD.VOLTAGE_HOLDER());
+        c.holderVolt = u16(rVoltH, 0);
+
+        const rTempOrChg = await sendCmd(CMD.TEMP_OR_CHGVOLT());
+        if (rTempOrChg && rTempOrChg.length >= 7) {
+          if (rTempOrChg[2] === 0x88 && rTempOrChg[3] === 0x21) {
+            c.temp = rTempOrChg[4];
+            const cv = rTempOrChg[5] | (rTempOrChg[6] << 8);
+            if (cv >= 2500 && cv <= 5000) c.chargerVolt = cv;
+          } else {
+            c.temp = u16(rTempOrChg, 0);
+          }
+        }
+        document.getElementById('mVoltage').textContent = c.holderVolt != null ? `電芯 ${c.holderVolt} mV` : (c.chargerVolt != null ? `盒體 ${c.chargerVolt} mV` : '電芯 -- mV');
+        document.getElementById('mTemp').textContent = c.temp != null ? `${c.temp}°` : '--';
+
+        const rStick = await sendCmd(CMD.STICK_STATE());
+        c.stickRaw = rStick && rStick.length > 4 ? rStick[4] : null;
+        const sText = c.stickRaw == null ? '--' : c.stickRaw === 0x16 ? '已插彈' : c.stickRaw === 0x01 ? '未插彈' : `0x${c.stickRaw.toString(16)}`;
+        document.getElementById('mStickState').textContent = `插彈：${sText}`;
+        document.getElementById('infoStickState').textContent = sText;
+
+        const rErr = await sendCmd(CMD.ERROR_STATE());
+        c.errRaw = u16(rErr, 0);
+        const errText = c.errRaw == null ? '--' : c.errRaw === 0 ? '0x0000 正常' : `0x${c.errRaw.toString(16).toUpperCase()}`;
+        document.getElementById('mErrorSummary').textContent = `錯誤碼 ${errText}`;
+        document.getElementById('infoError').textContent = errText;
+
+        const rCnt = await sendCmd(CMD.COUNTERS());
+        if (rCnt && rCnt.length >= 16) {
+          c.sticks = u16(rCnt, 0);
+          c.puffs = u16(rCnt, 10);
+          c.usageQs = (u16(rCnt, 8) << 16) | u16(rCnt, 6);
+          document.getElementById('mSticks').textContent = c.sticks != null ? c.sticks.toLocaleString() : '--';
+          document.getElementById('mPuffs').textContent = c.puffs != null ? `總口數 ${c.puffs.toLocaleString()}` : '總口數 --';
+          document.getElementById('infoSticks').textContent = c.sticks != null ? `${c.sticks} 根` : '--';
+          document.getElementById('infoPuffs').textContent = c.puffs != null ? `${c.puffs} 口` : '--';
+          recordSticksSample(c.sticks);
+        }
+
+        // Last stick duration (retry up to 2x per iqos-scope)
+        for (let i = 0; i < 2; i++) {
+          const rSess = await sendCmd(CMD.LAST_SESSION(), 350);
+          if (rSess && (rSess[2] & 0x20) === 0) {
+            const d = u16(rSess, 13);
+            if (d && d > 0 && d < 3600) { c.lastDur = d; break; }
+          }
+        }
+        document.getElementById('mLastDur').textContent = c.lastDur != null ? `${Math.floor(c.lastDur / 60)}m ${c.lastDur % 60}s` : '--';
+
+        // Days used (extended timestamp frame)
+        const rTs = await sendCmd(CMD.LOAD_TIMESTAMP(), 350);
+        if (rTs && rTs.length >= 6 && rTs[2] === 0x80 && rTs[3] === 0x02) {
+          c.daysUsed = u16(rTs, 0);
+        }
+        // Fallback/supplement via telemetry blocks
+        const rTel = await sendCmd(CMD.LOAD_TELEMETRY(), 350);
+        if (rTel && rTel.length >= 14 && rTel[2] === 0x90 && rTel[3] === 0x22) {
+          const num = rTel[4] || 0;
+          for (let i = 0; i < num && (6 + (i + 1) * 8) <= rTel.length; i++) {
+            const off = 6 + i * 8;
+            const tag = rTel[off + 7];
+            const val = rTel[off + 4] | (rTel[off + 5] << 8);
+            if (tag === 0x17 && c.daysUsed == null) c.daysUsed = val;
+            if (tag === 0x8E && c.puffs == null) c.puffs = val;
+          }
+        }
+        document.getElementById('mDaysUsed').textContent = c.daysUsed != null ? `${c.daysUsed} 天` : '-- 天';
+        document.getElementById('infoDaysUsed').textContent = c.daysUsed != null ? `${c.daysUsed} 天` : '--';
+
+        // Update device store battery
+        const dev = ensureDeviceRecord(store.activeSerial);
+        if (c.battery != null) dev.lastBat = c.battery;
+        dev.model = state.model;
+        saveStore();
+
+        evaluateBatteryHealth();
+        renderSpendAndChart();
+        renderDeviceList();
+        updateHeroSvg();
+      }
+
+      async function readIdentity() {
+        if (!isConnected()) return;
+        const c = state.current;
+        document.getElementById('infoProduct').textContent = state.demo ? 'IQOS ILUMA i PRIME (Demo)' : (state.device?.productName || '--');
+        document.getElementById('infoVidPid').textContent = state.demo
+          ? '0x2759 / 0x0003'
+          : `0x${state.device.vendorId.toString(16).padStart(4,'0').toUpperCase()} / 0x${state.device.productId.toString(16).padStart(4,'0').toUpperCase()}`;
+
+        c.serial = readAscii(await sendCmd(CMD.SERIAL()));
+        document.getElementById('infoSerial').textContent = c.serial || '--';
+        if (c.serial) {
+          store.activeSerial = c.serial;
+          ensureDeviceRecord(c.serial);
+          document.getElementById('inpDevNickname').value = store.devices[c.serial].nickname || '';
+          saveStore();
+        }
+
+        c.modelCode = readAscii(await sendCmd(CMD.MODEL_CODE()));
+        document.getElementById('infoModel').textContent = c.modelCode || '--';
+        document.getElementById('mModelCode').textContent = c.modelCode ? `代碼 ${c.modelCode}` : '型號代碼 --';
+
+        const detected = inferModel(state.demo ? 'ILUMA i PRIME' : (state.device?.productName || ''), c.modelCode || '');
+        if (detected) {
+          state.model = detected;
+          document.getElementById('infoDetected').textContent = MODEL_CAPS[detected].label;
+          applyModelCapabilities();
+        } else {
+          document.getElementById('infoDetected').textContent = '未自動匹配（可手動切換）';
+        }
+
+        c.fwCharger = parseFw(await sendCmd(CMD.FW_CHARGER()));
+        document.getElementById('infoFwCharger').textContent = c.fwCharger || '--';
+        c.fwHolder = parseFw(await sendCmd(CMD.FW_HOLDER()));
+        document.getElementById('infoFwHolder').textContent = c.fwHolder || '--';
+      }
+
+      async function readAllSettings() {
+        if (!isConnected()) return;
+        const c = state.current;
+
+        const rBri = await sendCmd(CMD.LOAD_BRIGHTNESS());
+        if (rBri && rBri.length >= 5) {
+          if (rBri[4] === 0x64) { c.brightness = 'high'; setStateTag('stBrightness', '高 High', 'on'); setSegActive('btnBrightHigh', 'btnBrightLow', true); }
+          else if (rBri[4] === 0x1E) { c.brightness = 'low'; setStateTag('stBrightness', '低 Low'); setSegActive('btnBrightHigh', 'btnBrightLow', false); }
+        }
+
+        const rFb = await sendCmd(CMD.LOAD_FLEXBATTERY());
+        if (rFb && rFb.length >= 5) {
+          if (rFb[4] === 0x00) { c.flexbattery = 'performance'; setStateTag('stFlexBattery', '性能 Perf', 'on'); setSegActive('btnBatPerf', 'btnBatEco', true); }
+          else if (rFb[4] === 0x01) { c.flexbattery = 'eco'; setStateTag('stFlexBattery', '節能 Eco', 'warn'); setSegActive('btnBatPerf', 'btnBatEco', false); }
+        }
+
+        const fp = parseBoolSub(await sendCmd(CMD.LOAD_FLEXPUFF()), 0x03);
+        c.flexpuff = fp;
+        if (fp !== null) { setStateTag('stFlexPuff', fp ? '開啟 ON' : '關閉 OFF', fp ? 'on' : ''); setSegActive('btnFpOn', 'btnFpOff', fp); }
+        else setStateTag('stFlexPuff', '不支援／未回應');
+
+        const pm = parseBoolSub(await sendCmd(CMD.LOAD_PAUSE()), 0x02);
+        c.pausemode = pm;
+        if (pm !== null) { setStateTag('stPause', pm ? '開啟 ON' : '關閉 OFF', pm ? 'on' : ''); setSegActive('btnPauseOn', 'btnPauseOff', pm); }
+        else setStateTag('stPause', '不支援／未回應');
+
+        const as = parseBoolSub(await sendCmd(CMD.LOAD_AUTOSTART()), 0x01);
+        c.autostart = as;
+        if (as !== null) { setStateTag('stAutoStart', as ? '開啟 ON' : '關閉 OFF', as ? 'on' : ''); setSegActive('btnAutoOn', 'btnAutoOff', as); }
+        else setStateTag('stAutoStart', '不支援／未回應');
+
+        const rLock = await sendCmd(CMD.LOAD_LOCK());
+        if (rLock && rLock.length >= 5) {
+          c.locked = rLock[4] === 0x02;
+          setStateTag('stLock', c.locked ? '已鎖定' : '已解鎖', c.locked ? 'warn' : 'on');
+          setSegActive('btnLock', 'btnUnlock', c.locked, 'active-danger', 'active-success');
+        }
+
+        const rVib = await sendCmd(CMD.LOAD_VIB());
+        if (rVib && rVib.length >= 8) {
+          const hu = rVib[6], et = rVib[7];
+          c.vib.heating = (hu & 0x01) !== 0; c.vib.starting = (hu & 0x10) !== 0;
+          c.vib.puffEnd = (et & 0x01) !== 0; c.vib.manual = (et & 0x10) !== 0;
+          document.getElementById('vibHeating').checked = c.vib.heating;
+          document.getElementById('vibStarting').checked = c.vib.starting;
+          document.getElementById('vibPuffEnd').checked = c.vib.puffEnd;
+          document.getElementById('vibManual').checked = c.vib.manual;
+          setStateTag('stVibRaw', `${hu.toString(16).padStart(2,'0').toUpperCase()} ${et.toString(16).padStart(2,'0').toUpperCase()}`, 'on');
+        }
+
+        const rChg = await sendCmd(CMD.LOAD_CHARGE_VIB());
+        if (rChg && rChg.length >= 10 && rChg[2] === 0x8B && rChg[3] === 0x04) {
+          c.vib.charge = (rChg[9] === 0x00);
+          document.getElementById('vibCharge').checked = c.vib.charge;
+        }
+      }
+
+      async function readAll() {
+        if (!isConnected()) return;
+        addLog('INFO', '開始完整讀取裝置身分、遙測與全部設定...');
+        await readIdentity();
+        await readTelemetry();
+        await readAllSettings();
+        addLog('INFO', '讀取完成。');
+      }
+
+      // =====================================================================
+      // 12. Connect / Disconnect & Action Handlers
+      // =====================================================================
+      async function connectUsb(showAll = false) {
+        if (!('hid' in navigator)) {
+          toast('此瀏覽器不支援 WebHID，請使用電腦版 Chrome 或 Edge', 'err');
+          return;
+        }
+        try {
+          const devices = await navigator.hid.requestDevice({ filters: showAll ? [] : [{ vendorId: IQOS_VID }] });
+          if (!devices || devices.length === 0) return;
+
+          const picked = devices.find(d => d.collections?.some(col =>
+            col.usagePage === 0xFF00 || col.outputReports?.some(r => r.reportId === HID_REPORT_ID)
+          )) || devices[0];
+
+          if (state.device && state.device !== picked && state.device.opened) {
+            state.device.removeEventListener('inputreport', onInputReport);
+            await state.device.close();
+          }
+
+          state.demo = false;
+          state.device = picked;
+          if (!picked.opened) await picked.open();
+          picked.removeEventListener('inputreport', onInputReport);
+          picked.addEventListener('inputreport', onInputReport);
+
+          addLog('INFO', `已開啟 WebHID: ${picked.productName} (VID 0x${picked.vendorId.toString(16)} / PID 0x${picked.productId.toString(16)})`);
+          updateConnUI();
+          toast(`已連接 ${picked.productName || 'IQOS 裝置'}`, 'ok');
+          await readAll();
+        } catch (err) {
+          addLog('ERR', `連線失敗: ${err.message}`);
+          toast(`連線失敗：${err.message}`, 'err');
+        }
+      }
+
+      async function disconnect() {
+        stopPolling();
+        stopCooldownTimer();
+        if (state.device) {
+          try {
+            state.device.removeEventListener('inputreport', onInputReport);
+            if (state.device.opened) await state.device.close();
+          } catch (_) {}
+          state.device = null;
+        }
+        state.demo = false;
+        updateConnUI();
+        addLog('INFO', '已斷開連線');
+        toast('已斷開連線', 'info');
+      }
+
+      function startPolling() {
+        stopPolling();
+        if (!document.getElementById('chkAutoPoll').checked) return;
+        state.pollTimer = setInterval(() => { if (isConnected()) readTelemetry(); }, 5000);
+      }
+      function stopPolling() { if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; } }
+
+      async function runAction(label, fn) {
+        if (!isConnected()) return;
+        try {
+          addLog('INFO', `執行：${label}`);
+          await fn();
+          toast(`${label} 已完成`, 'ok');
+        } catch (err) {
+          addLog('ERR', `${label} 失敗: ${err.message}`);
+          toast(`${label} 失敗：${err.message}`, 'err');
+        }
+      }
+
+      // Hardware setting controls
+      document.getElementById('btnBrightHigh').onclick = () => runAction('LED 亮度設為「高」', async () => { await sendSeq(CMD.SET_BRIGHTNESS(true)); await sleep(120); await readAllSettings(); });
+      document.getElementById('btnBrightLow').onclick  = () => runAction('LED 亮度設為「低」', async () => { await sendSeq(CMD.SET_BRIGHTNESS(false)); await sleep(120); await readAllSettings(); });
+      document.getElementById('btnBatPerf').onclick    = () => runAction('FlexBattery 設為「性能模式」', async () => { await sendSeq(CMD.SET_FLEXBATTERY(false)); await sleep(150); await readAllSettings(); });
+      document.getElementById('btnBatEco').onclick     = () => runAction('FlexBattery 設為「Eco 節能模式」', async () => { await sendSeq([...CMD.SET_FLEXBATTERY(true), ...CMD.SET_PAUSE(false)]); await sleep(150); await readAllSettings(); });
+      document.getElementById('btnFpOn').onclick       = () => runAction('FlexPuff 開啟', async () => { await sendCmd(CMD.SET_FLEXPUFF(true)); await sleep(120); await readAllSettings(); });
+      document.getElementById('btnFpOff').onclick      = () => runAction('FlexPuff 關閉', async () => { await sendCmd(CMD.SET_FLEXPUFF(false)); await sleep(120); await readAllSettings(); });
+      document.getElementById('btnPauseOn').onclick    = () => runAction('Pause Mode 開啟', async () => { await sendSeq(CMD.SET_PAUSE(true)); await sleep(120); await readAllSettings(); });
+      document.getElementById('btnPauseOff').onclick   = () => runAction('Pause Mode 關閉', async () => { await sendSeq(CMD.SET_PAUSE(false)); await sleep(120); await readAllSettings(); });
+      document.getElementById('btnAutoOn').onclick     = () => runAction('AutoStart 自動加熱開啟', async () => { await sendCmd(CMD.SET_AUTOSTART(true)); await sleep(120); await readAllSettings(); });
+      document.getElementById('btnAutoOff').onclick    = () => runAction('AutoStart 自動加熱關閉', async () => { await sendCmd(CMD.SET_AUTOSTART(false)); await sleep(120); await readAllSettings(); });
+      document.getElementById('btnGestOn').onclick     = () => runAction('Smart Gesture 開啟', async () => { await sendCmd(CMD.SET_GESTURE(true)); state.current.gesture = true; setStateTag('stGesture', '已送出 ON', 'on'); setSegActive('btnGestOn', 'btnGestOff', true); });
+      document.getElementById('btnGestOff').onclick    = () => runAction('Smart Gesture 關閉', async () => { await sendCmd(CMD.SET_GESTURE(false)); state.current.gesture = false; setStateTag('stGesture', '已送出 OFF'); setSegActive('btnGestOn', 'btnGestOff', false); });
+
+      document.getElementById('btnLock').onclick = () => runAction('鎖定裝置', async () => {
+        await sendSeq(CMD.SET_LOCK(true)); state.current.locked = true;
+        setStateTag('stLock', '已鎖定', 'warn'); setSegActive('btnLock', 'btnUnlock', true, 'active-danger', 'active-success');
+      });
+      const doUnlock = () => runAction('解除裝置鎖', async () => {
+        stopCooldownTimer();
+        await sendSeq(CMD.SET_LOCK(false)); state.current.locked = false;
+        setStateTag('stLock', '已解鎖', 'on'); setSegActive('btnLock', 'btnUnlock', false, 'active-danger', 'active-success');
+      });
+      document.getElementById('btnUnlock').onclick = doUnlock;
+      document.getElementById('btnCancelCool').onclick = doUnlock;
+      document.getElementById('btnQuickUnlock').onclick = doUnlock;
+
+      document.querySelectorAll('[data-cool]').forEach(b => {
+        b.onclick = () => startCooldownLock(Number(b.dataset.cool));
+      });
+      document.getElementById('btnCustomCool').onclick = () => startCooldownLock(document.getElementById('customCoolMin').value);
+
+      document.getElementById('btnVibPulse').onclick = () => runAction('觸發震動 1 秒', async () => {
+        setStateTag('stFind', '震動中...', 'warn');
+        await sendCmd(CMD.START_VIBRATE()); await sleep(1000); await sendCmd(CMD.STOP_VIBRATE());
+        setStateTag('stFind', '待命');
+      });
+      document.getElementById('btnVibStart').onclick = () => runAction('啟動持續震動', async () => { await sendCmd(CMD.START_VIBRATE()); setStateTag('stFind', '震動中', 'warn'); });
+      const doStopVib = () => runAction('停止震動', async () => { await sendCmd(CMD.STOP_VIBRATE()); setStateTag('stFind', '待命'); });
+      document.getElementById('btnVibStop').onclick = doStopVib;
+      document.getElementById('btnQuickStopVib').onclick = doStopVib;
+      document.getElementById('btnQuickDeepRead').onclick = readAll;
+
+      document.getElementById('btnApplyVib').onclick = () => runAction('套用震動提示設定', async () => {
+        const s = {
+          heating: document.getElementById('vibHeating').checked,
+          starting: document.getElementById('vibStarting').checked,
+          puffEnd: document.getElementById('vibPuffEnd').checked,
+          manual: document.getElementById('vibManual').checked,
+        };
+        const chg = document.getElementById('vibCharge').checked;
+        const cmds = [CMD.SET_VIB_MAIN(s)];
+        const isHolder = MODEL_CAPS[state.model]?.holder;
+        if (isHolder && (chg || s.heating || s.starting || s.puffEnd || s.manual)) cmds.push(...CMD.SET_CHARGE_VIB(chg));
+        await sendSeq(cmds, 100);
+        await sleep(150);
+        await readAllSettings();
+      });
+
+      // Presets & Backup/Restore
+      document.getElementById('btnSavePreset').onclick = () => {
+        const name = prompt('請輸入自訂預設檔名稱（例如：上班靜音版）：');
+        if (!name || !name.trim()) return;
+        const c = state.current;
+        const cfg = {
+          brightness: c.brightness || 'high',
+          flexbattery: c.flexbattery || 'performance',
+          flexpuff: c.flexpuff ?? true,
+          pausemode: c.pausemode ?? true,
+          autostart: c.autostart ?? true,
+          gesture: c.gesture ?? true,
+          vib: {
+            heating: document.getElementById('vibHeating').checked,
+            starting: document.getElementById('vibStarting').checked,
+            puffEnd: document.getElementById('vibPuffEnd').checked,
+            manual: document.getElementById('vibManual').checked,
+            charge: document.getElementById('vibCharge').checked,
+          },
+        };
+        store.customPresets.push({ id: 'cp-' + Date.now(), name: name.trim(), cfg });
+        saveStore();
+        renderPresets();
+        toast(`已儲存自訂預設檔「${name.trim()}」`, 'ok');
+      };
+
+      function triggerDownload(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      document.getElementById('btnExportCfg').onclick = () => {
+        triggerDownload('iqos-usb-backup.json', JSON.stringify({ exportedAt: new Date().toISOString(), store }, null, 2), 'application/json');
+        toast('已匯出設定與統計備份 JSON', 'ok');
+      };
+      document.getElementById('btnImportCfg').onclick = () => document.getElementById('fileImportCfg').click();
+      document.getElementById('fileImportCfg').onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const src = parsed.store || parsed;
+          Object.assign(store, src);
+          saveStore();
+          syncSpendInputs();
+          applyTheme(store.theme);
+          applyEdition(store.edition);
+          renderPresets();
+          renderSpendAndChart();
+          renderDeviceList();
+          toast('已成功匯入設定與紀錄！', 'ok');
+        } catch (err) {
+          toast(`匯入失敗：${err.message}`, 'err');
+        }
+        e.target.value = '';
+      };
+
+      // Diagnostic report copy/export
+      function buildReportObject() {
+        const c = state.current;
+        return {
+          generatedAt: new Date().toISOString(),
+          tool: 'IQOS USB Control v2.0 (WebHID)',
+          model: MODEL_CAPS[state.model]?.label || state.model,
+          modelCode: c.modelCode,
+          serial: c.serial,
+          fwCharger: c.fwCharger,
+          fwHolder: c.fwHolder,
+          batteryPct: c.battery,
+          holderVoltageMv: c.holderVolt,
+          chargerVoltageMv: c.chargerVolt,
+          temperature: c.temp,
+          errorCode: c.errRaw,
+          daysUsed: c.daysUsed,
+          totalSticks: c.sticks,
+          totalPuffs: c.puffs,
+          lastStickDurationSec: c.lastDur,
+          settings: {
+            brightness: c.brightness, flexbattery: c.flexbattery, flexpuff: c.flexpuff,
+            pausemode: c.pausemode, autostart: c.autostart, locked: c.locked, vibration: c.vib,
+          },
+        };
+      }
+
+      document.getElementById('btnCopyReport').onclick = async () => {
+        const r = buildReportObject();
+        const txt = [
+          `=== IQOS USB 驗機體檢報告 ===`,
+          `時間：${r.generatedAt}`,
+          `機型：${r.model} (${r.modelCode || '--'})`,
+          `序號：${r.serial || '--'}`,
+          `韌體：充電盒 ${r.fwCharger || '--'} / 煙桿 ${r.fwHolder || '--'}`,
+          `電池：${r.batteryPct ?? '--'}% | 煙桿 ${r.holderVoltageMv ?? '--'} mV | 盒體 ${r.chargerVoltageMv ?? '--'} mV | 溫度 ${r.temperature ?? '--'}°`,
+          `使用：累計 ${r.totalSticks ?? '--'} 根 / ${r.totalPuffs ?? '--'} 口 / ${r.daysUsed ?? '--'} 天`,
+          `錯誤碼：${r.errorCode == null ? '--' : '0x' + r.errorCode.toString(16).toUpperCase()}`,
+        ].join('\n');
+        try { await navigator.clipboard.writeText(txt); toast('已複製驗機體檢報告', 'ok'); }
+        catch { toast('無法存取剪貼簿', 'warn'); }
+      };
+      document.getElementById('btnExportReport').onclick = () => {
+        const r = buildReportObject();
+        triggerDownload(`iqos-report-${r.serial || 'device'}.json`, JSON.stringify(r, null, 2), 'application/json');
+        toast('已下載驗機體檢 JSON 報告', 'ok');
+      };
+
+      // Spend inputs wiring
+      function syncSpendInputs() {
+        document.getElementById('selCurrency').value = store.currency;
+        document.getElementById('inpPackPrice').value = store.packPrice;
+        document.getElementById('inpPackSize').value = store.packSize;
+        document.getElementById('inpDailyGoal').value = store.dailyGoal;
+      }
+      ['selCurrency', 'inpPackPrice', 'inpPackSize', 'inpDailyGoal'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          store.currency = document.getElementById('selCurrency').value;
+          store.packPrice = Math.max(1, Number(document.getElementById('inpPackPrice').value) || 180);
+          store.packSize = Math.max(1, Number(document.getElementById('inpPackSize').value) || 20);
+          store.dailyGoal = Math.max(1, Number(document.getElementById('inpDailyGoal').value) || 15);
+          saveStore();
+          renderSpendAndChart();
+        });
+      });
+
+      document.getElementById('btnAddStickManual').onclick = () => {
+        const dev = ensureDeviceRecord(store.activeSerial);
+        const tk = todayKey(0);
+        if (!dev.daily[tk]) dev.daily[tk] = { base: 0, max: 0, manual: 0 };
+        dev.daily[tk].manual = (dev.daily[tk].manual || 0) + 1;
+        saveStore();
+        renderSpendAndChart();
+        toast('已手動記錄 +1 根', 'ok');
+      };
+      document.getElementById('btnClearHistory').onclick = () => {
+        if (!confirm('確定要清除目前裝置的本機 7 天／本月抽吸紀錄嗎？（不會影響 IQOS 裝置本身資料）')) return;
+        const dev = ensureDeviceRecord(store.activeSerial);
+        dev.daily = {};
+        saveStore();
+        renderSpendAndChart();
+        toast('已清除本機抽吸紀錄', 'info');
+      };
+
+      // Device nickname save
+      document.getElementById('btnSaveDevName').onclick = () => {
+        const name = document.getElementById('inpDevNickname').value.trim();
+        if (!name) return;
+        const dev = ensureDeviceRecord(store.activeSerial);
+        dev.nickname = name;
+        saveStore();
+        renderDeviceList();
+        updateHeroSvg();
+        toast(`已將裝置命名為「${name}」`, 'ok');
+      };
+
+      // =====================================================================
+      // 13. Hidden / Engineering Features (v2.5)
+      // =====================================================================
+
+      // 13.1 Custom 0-100% Stealth LED Brightness
+      const rngBright = document.getElementById('rngCustomBright');
+      const lblBright = document.getElementById('lblCustomBright');
+      rngBright.addEventListener('input', () => { lblBright.textContent = `${rngBright.value}%`; });
+
+      async function writeCustomBrightness(pct) {
+        const v = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+        rngBright.value = String(v);
+        lblBright.textContent = `${v}%`;
+        await runAction(`無段 LED 亮度設為 ${v}% (0x${v.toString(16).padStart(2,'0').toUpperCase()})`, async () => {
+          await sendSeq(CMD.SET_BRIGHTNESS_CUSTOM(v));
+          await sleep(140);
+          const r = await sendCmd(CMD.LOAD_BRIGHTNESS());
+          if (r && r.length >= 5) {
+            const actual = r[4];
+            setStateTag('stStealthBright', `${actual}% (0x${actual.toString(16).padStart(2,'0').toUpperCase()})`, actual === 0 ? 'warn' : 'on');
+            setStateTag('stBrightness', actual === 0x64 ? '高 High' : actual === 0x1E ? '低 Low' : `自訂 ${actual}%`, actual > 0 ? 'on' : 'warn');
+          } else {
+            setStateTag('stStealthBright', `已送出 ${v}%`, 'on');
+          }
+        });
+      }
+      document.querySelectorAll('[data-bpct]').forEach(b => {
+        b.onclick = () => writeCustomBrightness(Number(b.dataset.bpct));
+      });
+      document.getElementById('btnApplyCustomBright').onclick = () => writeCustomBrightness(rngBright.value);
+
+      // 13.2 Vibration Rhythm / Morse Synthesizer
+      let rhythmCancel = false;
+      const RHYTHMS = {
+        heartbeat: [140, 110, 260, 420, 140, 110, 260],
+        triple:    [140, 120, 140, 120, 140],
+        // SOS: ... --- ...
+        sos:       [130, 100, 130, 100, 130, 240, 340, 100, 340, 100, 340, 240, 130, 100, 130, 100, 130],
+      };
+
+      async function playRhythm(name) {
+        if (!isConnected()) return;
+        const seq = RHYTHMS[name];
+        if (!seq) return;
+        rhythmCancel = false;
+        const param = Number(document.getElementById('inpVibParam').value) || 0x1E;
+        setStateTag('stRhythm', `播放中：${name}`, 'warn');
+        try {
+          for (let i = 0; i < seq.length; i++) {
+            if (rhythmCancel || !isConnected()) break;
+            if (i % 2 === 0) await sendCmd(CMD.VIBRATE_CUSTOM(param), 250);
+            else await sendCmd(CMD.STOP_VIBRATE(), 250);
+            await sleep(seq[i]);
+          }
+        } finally {
+          if (isConnected()) await sendCmd(CMD.STOP_VIBRATE(), 250);
+          setStateTag('stRhythm', '待命');
+        }
+      }
+      document.querySelectorAll('[data-rhythm]').forEach(b => {
+        b.onclick = () => playRhythm(b.dataset.rhythm);
+      });
+      document.getElementById('btnStopRhythm').onclick = async () => {
+        rhythmCancel = true;
+        if (isConnected()) await sendCmd(CMD.STOP_VIBRATE(), 250);
+        setStateTag('stRhythm', '已停止');
+      };
+
+      // 13.3 Second-Hand Mirror (3-Chip Identity Matcher)
+      document.getElementById('btnRunMirror').onclick = () => runAction('三晶片深度驗機比對', async () => {
+        const cPn = readAscii(await sendCmd(CMD.SERIAL()));
+        const hPn = readAscii(await sendCmd(CMD.HOLDER_PN()));
+        const ePn = readAscii(await sendCmd(CMD.ENGINE_PN()));
+        const cFw = parseFw(await sendCmd(CMD.FW_CHARGER()));
+        const hFw = parseFw(await sendCmd(CMD.FW_HOLDER()));
+        const eFw = parseFw(await sendCmd(CMD.FW_ENGINE()));
+
+        document.getElementById('mirChargerPn').textContent = cPn || '無回應';
+        document.getElementById('mirHolderPn').textContent  = hPn || '無回應（或一體機）';
+        document.getElementById('mirEnginePn').textContent  = ePn || '無回應';
+        document.getElementById('mirChargerFw').textContent = cFw || '--';
+        document.getElementById('mirHolderFw').textContent  = hFw || '--';
+        document.getElementById('mirEngineFw').textContent  = eFw || '--';
+
+        const box = document.getElementById('mirVerdict');
+        if (cPn && hPn) {
+          const samePrefix = cPn.slice(0, 6) === hPn.slice(0, 6);
+          const sameYear = cFw && hFw && cFw.split('.').pop() === hFw.split('.').pop();
+          box.textContent = samePrefix
+            ? `✅ 盒桿序號前綴相符 (${cPn.slice(0,6)}...)，韌體年份${sameYear ? '一致' : '略有差異'}，初步判斷為原配盒桿。`
+            : `⚠️ 充電盒 (${cPn}) 與煙桿 (${hPn}) 序號前綴不同，可能為後期補配煙桿或二手混搭組裝（不影響正常使用）。`;
+          box.style.color = samePrefix ? 'var(--success)' : 'var(--warning)';
+        } else if (cPn && !hPn) {
+          box.textContent = `ℹ️ 僅讀取到主機序號 (${cPn})：一體機（ONE）本就無獨立煙桿晶片；若為分體機請確認煙桿已放回盒內並接觸良好。`;
+          box.style.color = 'var(--accent)';
+        } else {
+          box.textContent = '無法讀出晶片序號，請檢查 USB 連線與 SCP 除錯台日誌。';
+          box.style.color = 'var(--danger)';
+        }
+      });
+
+      // 13.4 Live Voltage & Temp Oscilloscope
+      const scope = { timer: null, points: [] }; // { v, t }
+      function drawScope() {
+        const cvs = document.getElementById('scopeCanvas');
+        const ctx = cvs.getContext('2d');
+        const w = cvs.width, h = cvs.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Grid lines
+        ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i <= 3; i++) {
+          const y = Math.round((h / 4) * i) + 0.5;
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        const pts = scope.points;
+        if (pts.length === 0) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '13px monospace';
+          ctx.fillText('按下「開始錄製波形」即時繪製電芯毫伏電壓 (mV) 與溫度 (°)...', 18, h / 2);
+          return;
+        }
+        const vs = pts.map(p => p.v).filter(v => v != null);
+        const minV = vs.length ? Math.min(...vs) - 15 : 3300;
+        const maxV = vs.length ? Math.max(...vs) + 15 : 4200;
+        const spanV = Math.max(20, maxV - minV);
+
+        const stepX = w / Math.max(29, pts.length - 1);
+        // Voltage line (cyan)
+        ctx.strokeStyle = '#06b6d4';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          if (p.v == null) return;
+          const x = idx * stepX;
+          const y = h - 18 - ((p.v - minV) / spanV) * (h - 36);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Temp line (amber)
+        const ts = pts.map(p => p.t).filter(t => t != null);
+        if (ts.length) {
+          const minT = Math.min(...ts) - 3;
+          const maxT = Math.max(...ts) + 3;
+          const spanT = Math.max(6, maxT - minT);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          pts.forEach((p, idx) => {
+            if (p.t == null) return;
+            const x = idx * stepX;
+            const y = h - 18 - ((p.t - minT) / spanT) * (h - 36);
+            if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        }
+
+        // Labels
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '12px monospace';
+        ctx.fillText(`V: ${Math.round(minV)}~${Math.round(maxV)} mV (${pts.length} pts)`, 10, 16);
+        const last = pts[pts.length - 1];
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText(`T: ${last.t ?? '--'}°`, w - 90, 16);
+      }
+
+      async function sampleScope() {
+        if (!isConnected()) return;
+        const rV = await sendCmd(CMD.VOLTAGE_HOLDER(), 350);
+        const rT = await sendCmd(CMD.TEMP_OR_CHGVOLT(), 350);
+        let v = u16(rV, 0);
+        let t = rT && rT.length >= 5 ? (rT[2] === 0x88 ? rT[4] : u16(rT, 0)) : null;
+        if (state.demo) {
+          v = (v || 4078) + Math.round((Math.random() - 0.5) * 14);
+          t = (t || 27) + Math.round((Math.random() - 0.5) * 2);
+        }
+        scope.points.push({ v, t });
+        if (scope.points.length > 60) scope.points.shift();
+        document.getElementById('scopeReadout').textContent = `${v ?? '--'} mV / ${t ?? '--'}°`;
+        drawScope();
+      }
+
+      function stopScope() {
+        if (scope.timer) { clearInterval(scope.timer); scope.timer = null; }
+        document.getElementById('btnScopeToggle').textContent = '▶ 開始錄製波形';
+      }
+      document.getElementById('btnScopeToggle').onclick = () => {
+        if (scope.timer) { stopScope(); return; }
+        if (!isConnected()) return;
+        document.getElementById('btnScopeToggle').textContent = '⏹ 停止錄製';
+        sampleScope();
+        scope.timer = setInterval(sampleScope, 1500);
+      };
+      document.getElementById('btnScopeClear').onclick = () => {
+        scope.points = [];
+        document.getElementById('scopeReadout').textContent = '-- mV / --°';
+        drawScope();
+      };
+
+      // 13.5 Raw Telemetry Blocks & Device Clock Decoder
+      const TAG_LABELS = { 0x8E: '累計總口數 (Puff Count)', 0x17: '服役天數 (Day Counter)' };
+      document.getElementById('btnReadRawTel').onclick = () => runAction('讀取隱藏遙測區塊與時鐘', async () => {
+        const rClk = await sendCmd(CMD.LOAD_TIMESTAMP(), 450);
+        const clkBox = document.getElementById('rawClockBox');
+        if (rClk && rClk[0] > 0) {
+          const valid = rClk.slice(1, Math.min(rClk.length, rClk[0] + 1));
+          clkBox.textContent = `內部時鐘原始位元組：${toHex(valid)}（解碼天數 u16 = ${u16(rClk, 0) ?? '--'}）`;
+          clkBox.style.color = 'var(--accent)';
+        } else {
+          clkBox.textContent = '內部時鐘無回應（此機型或韌體可能不支援 0xC0 0x10 擴展幀）。';
+          clkBox.style.color = 'var(--text-muted)';
+        }
+
+        const rTel = await sendCmd(CMD.LOAD_TELEMETRY(), 450);
+        const tb = document.getElementById('telBlocksBody');
+        tb.innerHTML = '';
+        if (rTel && rTel.length >= 14 && rTel[2] === 0x90 && rTel[3] === 0x22) {
+          const num = rTel[4] || 0;
+          if (num === 0) {
+            tb.innerHTML = '<tr><td colspan="5">回傳 0 筆遙測區塊</td></tr>';
+          }
+          for (let i = 0; i < num && (6 + (i + 1) * 8) <= rTel.length; i++) {
+            const blk = rTel.slice(6 + i * 8, 6 + (i + 1) * 8);
+            const tag = blk[7];
+            const val = blk[4] | (blk[5] << 8);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${i + 1}</td><td>0x${tag.toString(16).padStart(2,'0').toUpperCase()}</td><td>${TAG_LABELS[tag] || '未知內部計數器'}</td><td>${val}</td><td>${toHex(blk)}</td>`;
+            tb.appendChild(tr);
+          }
+        } else {
+          tb.innerHTML = '<tr><td colspan="5" style="color:var(--text-dim);">無回應或非標準遙測回傳（詳見 SCP 除錯台日誌）</td></tr>';
+        }
+      });
+
+      // 13.6 Safe Read-Only SCP Register Scanner
+      const scanner = { running: false, results: [] };
+      document.getElementById('btnStartScan').onclick = async () => {
+        if (!isConnected() || scanner.running) return;
+        const target = parseInt(document.getElementById('scanTarget').value, 16);
+        const [startHex, endHex] = document.getElementById('scanRange').value.split('-');
+        const start = parseInt(startHex, 16), end = parseInt(endHex, 16);
+
+        scanner.running = true;
+        scanner.results = [];
+        document.getElementById('btnStartScan').style.display = 'none';
+        document.getElementById('btnStopScan').style.display = 'inline-flex';
+        const tb = document.getElementById('scanResultsBody');
+        tb.innerHTML = '';
+
+        const total = end - start + 1;
+        for (let reg = start; reg <= end; reg++) {
+          if (!scanner.running || !isConnected()) break;
+          // Strictly read-only: header = reg & 3 (never sets 0x40 write bit!)
+          const req = getReg(target, reg);
+          const resp = await sendCmd(req, 260);
+          document.getElementById('scanProgress').style.width = `${Math.round(((reg - start + 1) / total) * 100)}%`;
+
+          if (resp && resp[0] > 3 && (resp[2] & 0x20) === 0) {
+            const payload = resp.slice(4, Math.min(resp.length, resp[0]));
+            const val16 = payload.length >= 2 ? (payload[0] | (payload[1] << 8)) : (payload[0] ?? null);
+            const asc = readAscii(resp) || '';
+            const rec = {
+              target: '0x' + target.toString(16).toUpperCase(),
+              reg: '0x' + reg.toString(16).padStart(2,'0').toUpperCase(),
+              reqHex: toHex(req),
+              respHex: toHex(payload),
+              u16: val16,
+              ascii: asc,
+            };
+            scanner.results.push(rec);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${rec.reg}</td><td>${rec.reqHex}</td><td>${rec.respHex || '--'}</td><td>${val16 ?? '--'}</td><td>${asc}</td>`;
+            tb.appendChild(tr);
+          }
+          await sleep(25);
+        }
+
+        scanner.running = false;
+        document.getElementById('btnStartScan').style.display = 'inline-flex';
+        document.getElementById('btnStopScan').style.display = 'none';
+        if (scanner.results.length === 0) {
+          tb.innerHTML = '<tr><td colspan="5" style="color:var(--text-dim);">此區間未收到有效只讀回應</td></tr>';
+        }
+        toast(`只讀掃描完成，共發現 ${scanner.results.length} 個有回應的暫存器`, 'ok');
+      };
+      document.getElementById('btnStopScan').onclick = () => { scanner.running = false; };
+      document.getElementById('btnExportScan').onclick = () => {
+        if (scanner.results.length === 0) { toast('尚無掃描結果可匯出', 'warn'); return; }
+        triggerDownload(`iqos-reg-dump-${state.current.serial || 'device'}.json`, JSON.stringify({ scannedAt: new Date().toISOString(), results: scanner.results }, null, 2), 'application/json');
+        toast('已匯出暫存器 Dump JSON', 'ok');
+      };
+
+      // =====================================================================
+      // 14. SCP Lab Console (CRC-8 Classic + CRC-16 Extended)
+      // =====================================================================
+      const LAB_PRESETS = [
+        { name: '讀電量',        hex: 'C0 00 24', mode: 'crc8' },
+        { name: '讀桿電壓',      hex: 'C9 03 20', mode: 'crc8' },
+        { name: '讀盒電壓/溫度', hex: 'C0 00 21', mode: 'crc8' },
+        { name: '讀根數/口數',   hex: 'C9 02 21', mode: 'crc8' },
+        { name: '讀上根時長',    hex: 'C9 01 21', mode: 'crc8' },
+        { name: '讀使用天數(Ext)', hex: 'C0 10 00 04', mode: 'crc16' },
+        { name: '讀遙測區塊(Ext)', hex: 'C9 10 01 01', mode: 'crc16' },
+        { name: '讀盒序號',      hex: 'C0 00 03', mode: 'crc8' },
+        { name: '讀桿序號',      hex: 'C9 00 03', mode: 'crc8' },
+        { name: '讀引擎韌體',    hex: 'D2 00 00', mode: 'crc8' },
+        { name: '讀型號',        hex: 'C9 00 22', mode: 'crc8' },
+        { name: '讀亮度',        hex: 'C0 02 23', mode: 'crc8' },
+        { name: '亮度 0% 隱身',  hex: 'C0 46 23 00 00 00 00', mode: 'crc8' },
+        { name: '讀震動',        hex: 'C9 00 23', mode: 'crc8' },
+        { name: '讀 FlexBattery',hex: 'C9 00 25', mode: 'crc8' },
+        { name: '讀 FlexPuff',   hex: 'D2 05 22 03 00 00 00', mode: 'crc8' },
+        { name: '讀 Pause',      hex: 'C9 07 24 02 00 00 00', mode: 'crc8' },
+        { name: '讀 AutoStart',  hex: 'C9 07 24 01 00 00 00', mode: 'crc8' },
+        { name: '讀裝置鎖',      hex: 'C9 00 04', mode: 'crc8' },
+        { name: '震動開',        hex: 'C0 45 22 01 1E 00 00', mode: 'crc8' },
+        { name: '震動關',        hex: 'C0 45 22 00 1E 00 00', mode: 'crc8' },
+      ];
+
+      function buildCustomFrame() {
+        const raw = parseHexInput(document.getElementById('customHex').value);
+        const mode = document.getElementById('selCrcMode').value;
+        if (raw.length < 3) throw new Error('至少需要 3 個位元組');
+        if (mode === 'crc8') return new Uint8Array([...raw, crc8(raw.slice(1))]);
+        if (mode === 'crc16') return extendedFrame(raw[0], raw[1], raw.slice(2));
+        return new Uint8Array(raw);
+      }
+
+      function updateRawPreview() {
+        const box = document.getElementById('rawPreview');
+        try {
+          const f = buildCustomFrame();
+          box.textContent = `HID Report 0x3F 預覽：[3F] ${f.length.toString(16).padStart(2,'0').toUpperCase()} ${toHex(f)}`;
+          box.style.color = 'var(--accent)';
+        } catch (err) {
+          box.textContent = `格式錯誤：${err.message}`;
+          box.style.color = 'var(--danger)';
+        }
+      }
+
+      const quickWrap = document.getElementById('labQuickBtns');
+      LAB_PRESETS.forEach(p => {
+        const b = document.createElement('button');
+        b.className = 'btn-sm';
+        b.textContent = p.name;
+        b.onclick = () => {
+          document.getElementById('customHex').value = p.hex;
+          document.getElementById('selCrcMode').value = p.mode;
+          updateRawPreview();
+          if (isConnected()) sendCmd(buildCustomFrame());
+        };
+        quickWrap.appendChild(b);
+      });
+
+      document.getElementById('customHex').addEventListener('input', updateRawPreview);
+      document.getElementById('selCrcMode').addEventListener('change', updateRawPreview);
+      document.getElementById('btnSendRaw').onclick = () => runAction('發送自訂 SCP 指令', async () => { await sendCmd(buildCustomFrame()); });
+      document.getElementById('btnCopyLog').onclick = async () => {
+        try { await navigator.clipboard.writeText(logLines.join('\n')); toast('已複製封包日誌', 'ok'); }
+        catch { toast('無法寫入剪貼簿', 'warn'); }
+      };
+      document.getElementById('btnClearLog').onclick = () => { logLines.length = 0; logBox.innerHTML = ''; };
+
+      // =====================================================================
+      // 15. Topbar, Tabs & Boot
+      // =====================================================================
+      document.getElementById('btnConnect').onclick = () => connectUsb(false);
+      document.getElementById('btnConnectAll').onclick = () => connectUsb(true);
+      document.getElementById('btnDisconnect').onclick = () => { stopScope(); scanner.running = false; rhythmCancel = true; disconnect(); };
+      document.getElementById('btnRefresh').onclick = readAll;
+      document.getElementById('btnRefreshHealth').onclick = readAll;
+
+      document.getElementById('btnDownload').onclick = () => {
+        triggerDownload('iqos-usb-control.html', CLEAN_HTML, 'text/html;charset=utf-8');
+        toast('已下載 iqos-usb-control.html (v2.5)，請直接拖進電腦版 Chrome / Edge 開啟！', 'ok');
+      };
+
+      document.getElementById('btnDemo').onclick = async () => {
+        if (state.demo) { stopScope(); scanner.running = false; await disconnect(); return; }
+        if (state.device && state.device.opened) await disconnect();
+        state.demo = true;
+        updateConnUI();
+        toast('已進入模擬展示模式（含隱藏工程功能皆可試用）', 'warn');
+        await readAll();
+      };
+
+      document.getElementById('chkUnlockAll').addEventListener('change', applyModelCapabilities);
+      document.getElementById('chkAutoPoll').addEventListener('change', () => {
+        if (document.getElementById('chkAutoPoll').checked) startPolling(); else stopPolling();
+      });
+
+      document.querySelectorAll('.pill[data-model]').forEach(btn => {
+        btn.onclick = () => {
+          state.model = btn.dataset.model;
+          applyModelCapabilities();
+          toast(`已切換機型：${MODEL_CAPS[state.model].label}`, 'info');
+        };
+      });
+
+      document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+        tab.onclick = () => {
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(`panel-${tab.dataset.tab}`).classList.add('active');
+          if (tab.dataset.tab === 'secret') drawScope();
+        };
+      });
+
+      if ('hid' in navigator) {
+        navigator.hid.addEventListener('disconnect', (e) => {
+          if (state.device && e.device === state.device) {
+            addLog('INFO', '偵測到 USB 裝置拔除');
+            stopScope(); scanner.running = false; rhythmCancel = true;
+            disconnect();
+            toast('USB 裝置已拔除', 'warn');
+          }
+        });
+      }
+
+      function checkEnv() {
+        const alertEl = document.getElementById('envAlert');
+        const body = document.getElementById('envAlertBody');
+        const inIframe = window.self !== window.top;
+        if (!('hid' in navigator)) {
+          alertEl.style.display = 'flex';
+          body.innerHTML = '<strong>此瀏覽器不支援 WebHID：</strong>請使用電腦版 <strong>Google Chrome</strong> 或 <strong>Microsoft Edge</strong>。您仍可先點右上角「模擬展示」體驗介面。';
+        } else if (inIframe) {
+          alertEl.style.display = 'flex';
+          body.innerHTML = '<strong>目前位於預覽視窗內：</strong>請點右上角 <strong>「⬇️ 下載 HTML」</strong> 存到電腦，再直接把檔案拖進電腦版 <strong>Chrome 或 Edge</strong> 開啟即可連接 IQOS USB。';
+        }
+      }
+
+      // Init
+      ensureDeviceRecord(store.activeSerial);
+      syncSpendInputs();
+      applyTheme(store.theme);
+      applyEdition(store.edition);
+      renderPresets();
+      renderSpendAndChart();
+      renderDeviceList();
+      drawScope();
+      checkEnv();
+      updateRawPreview();
+      updateConnUI();
+      addLog('INFO', 'IQOS USB Control v2.5 就緒（含隱藏工程功能）。請插上資料傳輸用 USB-C 線，點「連接 IQOS (USB)」開始使用。');
+    })();
+  </script>
+</body>
+</html>
